@@ -1,6 +1,7 @@
 mod cargo_cmd;
 mod cc_economics;
 mod ccusage;
+mod cmd;
 mod config;
 mod container;
 mod curl_cmd;
@@ -30,6 +31,7 @@ mod next_cmd;
 mod npm_cmd;
 mod parser;
 mod pip_cmd;
+mod pipe_cmd;
 mod playwright_cmd;
 mod pnpm_cmd;
 mod prettier_cmd;
@@ -38,6 +40,7 @@ mod pytest_cmd;
 mod read;
 mod ruff_cmd;
 mod runner;
+mod stream;
 mod summary;
 mod tee;
 mod tracking;
@@ -75,6 +78,10 @@ struct Cli {
     /// Set SKIP_ENV_VALIDATION=1 for child processes (Next.js, tsc, lint, prisma)
     #[arg(long = "skip-env", global = true)]
     skip_env: bool,
+
+    /// Passthrough mode: emit raw output without RTK filtering
+    #[arg(long, global = true)]
+    passthrough: bool,
 }
 
 #[derive(Subcommand)]
@@ -285,6 +292,14 @@ enum Commands {
         /// Remove all RTK artifacts (hook, RTK.md, CLAUDE.md reference, settings.json entry)
         #[arg(long)]
         uninstall: bool,
+
+        /// Initialize for Claude Code (default if neither --claude nor --gemini specified)
+        #[arg(long)]
+        claude: bool,
+
+        /// Initialize for Gemini CLI
+        #[arg(long)]
+        gemini: bool,
     },
 
     /// Download with compact output (strips progress bars)
@@ -495,6 +510,16 @@ enum Commands {
         args: Vec<OsString>,
     },
 
+    /// Read stdin and reduce tokens (pipe-as-filter mode)
+    Pipe {
+        /// Filter to apply (cargo-test, pytest, go-test, go-build, tsc, vitest, grep, rg, find, fd, git-log, git-diff, git-status)
+        #[arg(long, short = 'f')]
+        filter: Option<String>,
+        /// Emit stdin unchanged (no filtering)
+        #[arg(long)]
+        passthrough: bool,
+    },
+
     /// Ruff linter/formatter with compact output
     Ruff {
         /// Ruff arguments (e.g., check, format --check)
@@ -537,6 +562,36 @@ enum Commands {
         #[arg(short, long, default_value = "7")]
         since: u64,
     },
+
+    /// Run command with safety checks and token-optimized output
+    Run {
+        /// Command string to execute
+        #[arg(short = 'c', long)]
+        command: String,
+    },
+
+    /// Hook protocol for Claude Code integration
+    Hook {
+        #[command(subcommand)]
+        command: HookCommands,
+    },
+}
+
+#[derive(Subcommand)]
+enum HookCommands {
+    /// Check command for safety and rewrite (text protocol for debugging)
+    Check {
+        /// Agent type: claude or gemini
+        #[arg(long, default_value = "claude")]
+        agent: String,
+        /// Command to check
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        command: Vec<String>,
+    },
+    /// Claude Code JSON protocol handler (reads stdin, writes stdout)
+    Claude,
+    /// Gemini CLI JSON protocol handler (reads stdin, writes stdout)
+    Gemini,
 }
 
 #[derive(Subcommand)]
@@ -1115,11 +1170,22 @@ fn main() -> Result<()> {
             auto_patch,
             no_patch,
             uninstall,
+            claude,
+            gemini,
         } => {
             if show {
                 init::show_config()?;
             } else if uninstall {
-                init::uninstall(global, cli.verbose)?;
+                // Additive platform selection: true unless that platform alone is skipped
+                let uninstall_claude = !gemini || claude;
+                let uninstall_gemini = !claude || gemini;
+
+                if uninstall_claude {
+                    init::uninstall(global, cli.verbose)?;
+                }
+                if uninstall_gemini {
+                    init::uninstall_gemini(cli.verbose)?;
+                }
             } else {
                 let patch_mode = if auto_patch {
                     init::PatchMode::Auto
@@ -1128,7 +1194,22 @@ fn main() -> Result<()> {
                 } else {
                     init::PatchMode::Ask
                 };
-                init::run(global, claude_md, hook_only, patch_mode, cli.verbose)?;
+                // Additive platform selection: true unless that platform alone is skipped
+                let setup_claude = !gemini || claude;
+                let setup_gemini = !claude || gemini;
+
+                if setup_claude {
+                    init::run(global, claude_md, hook_only, patch_mode, cli.verbose)?;
+                }
+                if setup_gemini {
+                    init::run_gemini(patch_mode, cli.verbose)?;
+                }
+
+                // Summary when both platforms set up
+                if setup_claude && setup_gemini {
+                    println!("\n✓ RTK installed for both Claude Code and Gemini CLI");
+                    println!("  Restart both CLIs to apply changes.");
+                }
             }
         }
 
@@ -1430,6 +1511,40 @@ fn main() -> Result<()> {
         Commands::HookAudit { since } => {
             hook_audit_cmd::run(since, cli.verbose)?;
         }
+
+        Commands::Run { command } => {
+            let code = cmd::execute(&command, cli.verbose)?;
+            if code != 0 {
+                std::process::exit(code);
+            }
+        }
+
+        Commands::Pipe {
+            filter,
+            passthrough,
+        } => {
+            pipe_cmd::run(filter.as_deref(), passthrough)?;
+        }
+
+        Commands::Hook { command } => match command {
+            HookCommands::Check { agent, command } => {
+                let cmd_str = command.join(" ");
+                let result = cmd::check_for_hook(&cmd_str, &agent);
+                let (output, _success, code) = cmd::hook::format_for_claude(result);
+                if code == 0 {
+                    println!("{}", output);
+                } else {
+                    eprintln!("{}", output);
+                    std::process::exit(code);
+                }
+            }
+            HookCommands::Claude => {
+                cmd::claude_hook::run()?;
+            }
+            HookCommands::Gemini => {
+                cmd::gemini_hook::run()?;
+            }
+        },
 
         Commands::Proxy { args } => {
             use std::process::Command;
