@@ -1,0 +1,27 @@
+> Task :app:lint
+Ran lint on variant debug: 0 issues found
+
+Wrote HTML report to file:///Users/user/MyApp/app/build/reports/lint-results-debug.html
+Wrote XML report to file:///Users/user/MyApp/app/build/reports/lint-results-debug.xml
+
+> Task :app:lintDebug
+
+Ran lint on variant debug: 3 issues found
+
+src/main/java/com/example/myapp/MainActivity.kt:45: Error: Format string invalid [StringFormatInvalid]
+  String.format(getString(R.string.template), arg1, arg2)
+  ^
+    This format string placeholder index (2) does not correspond to an argument
+
+src/main/java/com/example/myapp/Utils.kt:89: Warning: HardcodedText [HardcodedText]
+    return "Hello World"
+           ~~~~~~~~~~~~~
+
+src/main/res/layout/activity_main.xml:15: Warning: Missing contentDescription attribute on image [ContentDescription]
+    <ImageView
+
+Wrote HTML report to file:///Users/user/MyApp/app/build/reports/lint-results-debug.html
+Wrote XML report to file:///Users/user/MyApp/app/build/reports/lint-results-debug.xml
+
+BUILD FAILED in 8s
+3 actionable tasks: 2 executed, 1 up-to-date
