@@ -131,14 +131,6 @@ elif echo "$FIRST_CMD" | grep -qE '^wget\s+'; then
 # --- pnpm package management ---
 elif echo "$FIRST_CMD" | grep -qE '^pnpm\s+(list|ls|outdated)(\s|$)'; then
   SUGGESTION=$(echo "$CMD" | sed 's/^pnpm /rtk pnpm /')
-
-# --- Android Gradle wrapper ---
-elif echo "$FIRST_CMD" | grep -qE '^\./gradlew(\s|$)'; then
-  SUGGESTION=$(echo "$CMD" | sed 's|^\./gradlew|rtk gradlew|')
-elif echo "$FIRST_CMD" | grep -qE '^gradlew\.bat(\s|$)'; then
-  SUGGESTION=$(echo "$CMD" | sed 's/^gradlew\.bat/rtk gradlew/')
-elif echo "$FIRST_CMD" | grep -qE '^gradlew(\s|$)'; then
-  SUGGESTION=$(echo "$CMD" | sed 's/^gradlew/rtk gradlew/')
 fi
 
 # If no suggestion, allow command as-is

@@ -2063,6 +2063,7 @@ fn run_cli() -> Result<i32> {
 
         Commands::Gradlew { args } => {
             gradlew_cmd::run(&args, cli.verbose)?;
+            0
         }
 
         Commands::HookAudit { since } => {

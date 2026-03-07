@@ -1,0 +1,6 @@
+---
+source: src/gradlew_cmd.rs
+expression: output
+---
+BUILD SUCCESSFUL in 45s
+3 actionable tasks: 1 executed, 2 up-to-date

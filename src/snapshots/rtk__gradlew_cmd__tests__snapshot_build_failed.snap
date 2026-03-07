@@ -1,0 +1,17 @@
+---
+source: src/gradlew_cmd.rs
+expression: output
+---
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+
+e: /Users/user/MyApp/app/src/main/java/com/example/myapp/MainActivity.kt: (42, 5): Unresolved reference: MyService
+e: /Users/user/MyApp/app/src/main/java/com/example/myapp/MainActivity.kt: (56, 17): Type mismatch: inferred type is String but Int was expected
+
+
+
+BUILD FAILED in 12s
+2 actionable tasks: 2 executed
