@@ -48,6 +48,8 @@ pub const PATTERNS: &[&str] = &[
     r"^aws\s+",
     // PostgreSQL
     r"^psql(\s|$)",
+    // System utilities
+    r"^wc(\s|$)",
     // TOML-filtered commands
     r"^ansible-playbook\b",
     r"^brew\s+(install|upgrade)\b",
@@ -350,6 +352,15 @@ pub const RULES: &[RtkRule] = &[
         subcmd_savings: &[],
         subcmd_status: &[],
     },
+    // System utilities
+    RtkRule {
+        rtk_cmd: "rtk wc",
+        rewrite_prefixes: &["wc"],
+        category: "System",
+        savings_pct: 60.0,
+        subcmd_savings: &[],
+        subcmd_status: &[],
+    },
     // TOML-filtered commands
     RtkRule {
         rtk_cmd: "rtk ansible-playbook",
@@ -635,7 +646,6 @@ pub const IGNORED_PREFIXES: &[&str] = &[
     "kill ",
     "set ",
     "unset ",
-    "wc ",
     "sort ",
     "uniq ",
     "tr ",

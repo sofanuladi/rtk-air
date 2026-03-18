@@ -26,18 +26,22 @@ rusqlite = { version = "0.31", features = ["bundled"] }
 toml = "0.8"
 chrono = "0.4"
 thiserror = "1.0"
+which = "8"
 tempfile = "3"
 sha2 = "0.10"
 ureq = "2"
 hostname = "0.4"
 flate2 = "1.0"
 quick-xml = "0.37"
-which = "8"
 
 [build-dependencies]
 toml = "0.8"
 
 [dev-dependencies]
+
+[profile.dev.package."*"]
+debug = 0       # No debug symbols for deps — smaller target dir
+opt-level = 1   # Light optimization for deps — faster runtime
 
 [profile.release]
 opt-level = 3
