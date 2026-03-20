@@ -176,6 +176,7 @@ rtk go test                     # Go tests (NDJSON, -90%)
 rtk cargo test                  # Cargo tests (-90%)
 rtk rake test                   # Ruby minitest (-90%)
 rtk rspec                       # RSpec tests (JSON, -60%+)
+rtk tapioca gems                # Sorbet RBI generation (-98%)
 ```
 
 ### Build & Lint
@@ -417,6 +418,7 @@ Blocked on upstream BeforeToolCallback support ([mistral-vibe#531](https://githu
 | `golangci-lint` | `rtk golangci-lint` |
 | `rake test` / `rails test` | `rtk rake test` |
 | `rspec` / `bundle exec rspec` | `rtk rspec` |
+| `tapioca` / `bundle exec tapioca` | `rtk tapioca` |
 | `rubocop` / `bundle exec rubocop` | `rtk rubocop` |
 | `bundle install/update` | `rtk bundle ...` |
 | `docker ps/images/logs` | `rtk docker ...` |
