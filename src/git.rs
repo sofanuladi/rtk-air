@@ -450,7 +450,6 @@ fn run_log(
     Ok(())
 }
 
-/// Filter git log output: truncate long messages, cap lines
 /// Parse the user-specified limit from git log args.
 /// Handles: -20, -n 20, --max-count=20, --max-count 20
 fn parse_user_limit(args: &[String]) -> Option<usize> {
@@ -495,7 +494,7 @@ fn parse_user_limit(args: &[String]) -> Option<usize> {
 /// so we skip line capping (git already returns exactly N commits) and use a
 /// wider truncation threshold (120 chars) to preserve commit context that LLMs
 /// need for rebase/squash operations.
-fn filter_log_output(
+pub(crate) fn filter_log_output(
     output: &str,
     limit: usize,
     user_set_limit: bool,
@@ -568,7 +567,7 @@ fn truncate_line(line: &str, width: usize) -> String {
 }
 
 /// Format porcelain output into compact RTK status display
-fn format_status_output(porcelain: &str) -> String {
+pub(crate) fn format_status_output(porcelain: &str) -> String {
     let lines: Vec<&str> = porcelain.lines().collect();
 
     if lines.is_empty() {
@@ -915,6 +914,14 @@ fn run_commit(args: &[String], verbose: u8, global_args: &[String]) -> Result<()
         println!("{}", compact);
 
         timer.track(&original_cmd, "rtk git commit", &raw_output, &compact);
+    } else if stderr.contains("nothing to commit") || stdout.contains("nothing to commit") {
+        println!("ok (nothing to commit)");
+        timer.track(
+            &original_cmd,
+            "rtk git commit",
+            &raw_output,
+            "ok (nothing to commit)",
+        );
     } else {
         if stderr.contains("nothing to commit") || stdout.contains("nothing to commit") {
             println!("ok (nothing to commit)");
@@ -1261,13 +1268,16 @@ fn filter_branch_output(output: &str) -> String {
 
         if let Some(branch) = line.strip_prefix("* ") {
             current = branch.to_string();
-        } else if line.starts_with("remotes/origin/") {
-            let branch = line.strip_prefix("remotes/origin/").unwrap_or(line);
-            // Skip HEAD pointer
-            if branch.starts_with("HEAD ") {
-                continue;
+        } else if let Some(rest) = line.strip_prefix("remotes/") {
+            // Match any remote: remotes/origin/*, remotes/upstream/*, etc.
+            if let Some(pos) = rest.find('/') {
+                let branch = &rest[pos + 1..];
+                // Skip HEAD pointers (e.g., "HEAD -> origin/main")
+                if branch.starts_with("HEAD ") {
+                    continue;
+                }
+                remote.push(branch.to_string());
             }
-            remote.push(branch.to_string());
         } else {
             local.push(line.to_string());
         }
@@ -1283,10 +1293,11 @@ fn filter_branch_output(output: &str) -> String {
     }
 
     if !remote.is_empty() {
-        // Filter out remotes that already exist locally
+        // Deduplicate remote branches and filter out ones that exist locally
+        let mut seen = std::collections::HashSet::new();
         let remote_only: Vec<&String> = remote
             .iter()
-            .filter(|r| *r != &current && !local.contains(r))
+            .filter(|r| *r != &current && !local.contains(r) && seen.insert(r.as_str().to_string()))
             .collect();
         if !remote_only.is_empty() {
             result.push(format!("  remote-only ({}):", remote_only.len()));
@@ -1778,6 +1789,95 @@ mod tests {
     }
 
     #[test]
+    fn test_filter_branch_multi_remote() {
+        // Multi-remote repo: origin, upstream, fork — each with branches
+        let output = "* main\n  feature/auth\n  fix/bug-123\n  \
+            remotes/origin/HEAD -> origin/main\n  remotes/origin/main\n  \
+            remotes/origin/feature/auth\n  remotes/origin/release/v2\n  \
+            remotes/upstream/main\n  remotes/upstream/develop\n  \
+            remotes/upstream/release/v1\n  remotes/upstream/release/v2\n  \
+            remotes/upstream/release/v3\n  \
+            remotes/fork/main\n  remotes/fork/feature/auth\n  \
+            remotes/fork/experiment/new-ui\n";
+        let result = filter_branch_output(output);
+        // Must recognize all remotes, not just origin
+        assert!(result.contains("* main"));
+        assert!(result.contains("feature/auth"));
+        // Remote-only branches should be grouped and deduped against local
+        assert!(
+            result.contains("remote-only"),
+            "must show remote-only section: {}",
+            result
+        );
+        // release/v2 is origin+upstream (both remote-only)
+        assert!(
+            result.contains("release/v2"),
+            "must show release/v2: {}",
+            result
+        );
+        // upstream-only branches like develop, release/v1, release/v3
+        assert!(
+            result.contains("develop"),
+            "must show upstream develop: {}",
+            result
+        );
+        // fork experiment is remote-only
+        assert!(
+            result.contains("experiment/new-ui"),
+            "must show fork experiment: {}",
+            result
+        );
+        // Branches that exist locally should NOT appear in remote-only
+        // (main is local+current, feature/auth is local)
+        let remote_section_start = result.find("remote-only").unwrap();
+        let remote_section = &result[remote_section_start..];
+        // main and feature/auth should not be in remote-only section
+        // (they may appear earlier as local branches)
+        assert!(
+            !remote_section.contains("\n    main\n"),
+            "main should not be in remote-only"
+        );
+    }
+
+    #[test]
+    fn test_filter_branch_multi_remote_savings() {
+        // Realistic multi-remote with many branches — must achieve meaningful savings
+        let mut lines = vec!["* main", "  develop", "  feature/auth"];
+        let mut remote_lines = Vec::new();
+        for remote in &["origin", "upstream", "fork"] {
+            for branch in &[
+                "main",
+                "develop",
+                "feature/auth",
+                "release/v1",
+                "release/v2",
+                "release/v3",
+                "hotfix/urgent",
+                "ci/pipeline",
+                "docs/update",
+            ] {
+                remote_lines.push(format!("  remotes/{}/{}", remote, branch));
+            }
+        }
+        let remote_strs: Vec<&str> = remote_lines.iter().map(|s| s.as_str()).collect();
+        lines.extend(remote_strs);
+        let output = lines.join("\n");
+        let result = filter_branch_output(&output);
+
+        fn count_tokens(s: &str) -> usize {
+            s.split_whitespace().count()
+        }
+        let input_tokens = count_tokens(&output);
+        let output_tokens = count_tokens(&result);
+        let savings = 100.0 - (output_tokens as f64 / input_tokens as f64 * 100.0);
+        assert!(
+            savings >= 40.0,
+            "Multi-remote branch filter: expected ≥40% savings, got {:.1}% (in={}, out={})\nResult:\n{}",
+            savings, input_tokens, output_tokens, result
+        );
+    }
+
+    #[test]
     fn test_filter_branch_no_remotes() {
         let output = "* main\n  develop\n";
         let result = filter_branch_output(output);
@@ -2235,6 +2335,36 @@ no changes added to commit (use "git add" and/or "git commit -a")
         );
     }
 
+    #[test]
+    fn test_commit_three_messages() {
+        // Three -m flags for multi-paragraph commits
+        let args = vec![
+            "-m".to_string(),
+            "title".to_string(),
+            "-m".to_string(),
+            "body".to_string(),
+            "-m".to_string(),
+            "footer: refs #202".to_string(),
+        ];
+        let cmd = build_commit_command(&args, &[]);
+        let cmd_args: Vec<_> = cmd
+            .get_args()
+            .map(|a| a.to_string_lossy().to_string())
+            .collect();
+        assert_eq!(
+            cmd_args,
+            vec![
+                "commit",
+                "-m",
+                "title",
+                "-m",
+                "body",
+                "-m",
+                "footer: refs #202"
+            ]
+        );
+    }
+
     // #327: git commit -am "msg" must pass -am through to git
     #[test]
     fn test_commit_am_flag() {
@@ -2282,6 +2412,9 @@ no changes added to commit (use "git add" and/or "git commit -a")
         let output = std::process::Command::new(&bin_path)
             .args(["git", "status"])
             .current_dir(&tmp)
+            // Point GIT_DIR to a non-existent path so git always fails,
+            // regardless of whether a parent directory has .git
+            .env("GIT_DIR", tmp.join("nonexistent.git"))
             .output()
             .expect("Failed to run rtk");
 
@@ -2303,5 +2436,113 @@ no changes added to commit (use "git add" and/or "git commit -a")
         );
 
         let _ = std::fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_commit_file_flag() {
+        let args = vec!["-F".to_string(), "/tmp/msg.txt".to_string()];
+        let cmd = build_commit_command(&args, &[]);
+        let cmd_args: Vec<_> = cmd
+            .get_args()
+            .map(|a| a.to_string_lossy().to_string())
+            .collect();
+        assert_eq!(cmd_args, vec!["commit", "-F", "/tmp/msg.txt"]);
+    }
+
+    #[test]
+    fn test_commit_amend_no_edit() {
+        let args = vec!["--amend".to_string(), "--no-edit".to_string()];
+        let cmd = build_commit_command(&args, &[]);
+        let cmd_args: Vec<_> = cmd
+            .get_args()
+            .map(|a| a.to_string_lossy().to_string())
+            .collect();
+        assert_eq!(cmd_args, vec!["commit", "--amend", "--no-edit"]);
+    }
+
+    #[test]
+    fn test_commit_message_and_extra_args() {
+        // With flat args, -m and --no-verify are all in the same args vec
+        let args = vec![
+            "-m".to_string(),
+            "fix: typo".to_string(),
+            "--no-verify".to_string(),
+        ];
+        let cmd = build_commit_command(&args, &[]);
+        let cmd_args: Vec<_> = cmd
+            .get_args()
+            .map(|a| a.to_string_lossy().to_string())
+            .collect();
+        assert_eq!(cmd_args, vec!["commit", "-m", "fix: typo", "--no-verify"]);
+    }
+
+    #[test]
+    fn test_commit_empty_args() {
+        // Edge: no args at all (would prompt for editor)
+        let cmd = build_commit_command(&[], &[]);
+        let cmd_args: Vec<_> = cmd
+            .get_args()
+            .map(|a| a.to_string_lossy().to_string())
+            .collect();
+        assert_eq!(cmd_args, vec!["commit"]);
+    }
+
+    #[test]
+    fn test_commit_with_global_args() {
+        // Global args like -C <dir> should appear before "commit"
+        let args = vec!["-m".to_string(), "msg".to_string()];
+        let global = vec!["-C".to_string(), "/tmp/repo".to_string()];
+        let cmd = build_commit_command(&args, &global);
+        let cmd_args: Vec<_> = cmd
+            .get_args()
+            .map(|a| a.to_string_lossy().to_string())
+            .collect();
+        assert_eq!(cmd_args, vec!["-C", "/tmp/repo", "commit", "-m", "msg"]);
+    }
+
+    #[test]
+    fn test_commit_signoff() {
+        // git commit -s -m "msg" (--signoff shorthand)
+        let args = vec!["-s".to_string(), "-m".to_string(), "msg".to_string()];
+        let cmd = build_commit_command(&args, &[]);
+        let cmd_args: Vec<_> = cmd
+            .get_args()
+            .map(|a| a.to_string_lossy().to_string())
+            .collect();
+        assert_eq!(cmd_args, vec!["commit", "-s", "-m", "msg"]);
+    }
+
+    #[test]
+    fn test_commit_fixup() {
+        // git commit --fixup=abc123
+        let args = vec!["--fixup=abc123".to_string()];
+        let cmd = build_commit_command(&args, &[]);
+        let cmd_args: Vec<_> = cmd
+            .get_args()
+            .map(|a| a.to_string_lossy().to_string())
+            .collect();
+        assert_eq!(cmd_args, vec!["commit", "--fixup=abc123"]);
+    }
+
+    #[test]
+    fn test_commit_message_with_special_chars() {
+        // Messages with quotes, newlines, unicode
+        let args = vec![
+            "-m".to_string(),
+            "fix: handle \"quoted\" strings & special chars 日本語".to_string(),
+        ];
+        let cmd = build_commit_command(&args, &[]);
+        let cmd_args: Vec<_> = cmd
+            .get_args()
+            .map(|a| a.to_string_lossy().to_string())
+            .collect();
+        assert_eq!(
+            cmd_args,
+            vec![
+                "commit",
+                "-m",
+                "fix: handle \"quoted\" strings & special chars 日本語"
+            ]
+        );
     }
 }

@@ -3,6 +3,7 @@ mod binlog;
 mod cargo_cmd;
 mod cc_economics;
 mod ccusage;
+mod cmd;
 mod config;
 mod container;
 mod curl_cmd;
@@ -40,6 +41,7 @@ mod next_cmd;
 mod npm_cmd;
 mod parser;
 mod pip_cmd;
+mod pipe_cmd;
 mod playwright_cmd;
 mod pnpm_cmd;
 mod prettier_cmd;
@@ -54,6 +56,7 @@ mod rubocop_cmd;
 mod ruff_cmd;
 mod runner;
 mod session_cmd;
+mod stream;
 mod summary;
 mod tee;
 mod telemetry;
@@ -109,6 +112,10 @@ struct Cli {
     /// Set SKIP_ENV_VALIDATION=1 for child processes (Next.js, tsc, lint, prisma)
     #[arg(long = "skip-env", global = true)]
     skip_env: bool,
+
+    /// Passthrough mode: emit raw output without RTK filtering
+    #[arg(long, global = true)]
+    passthrough: bool,
 }
 
 #[derive(Subcommand)]
@@ -337,7 +344,13 @@ enum Commands {
         /// Show line numbers (always on, accepted for grep/rg compatibility)
         #[arg(short = 'n', long)]
         line_numbers: bool,
-        /// Extra ripgrep arguments (e.g., -i, -A 3, -w, --glob)
+        /// Case insensitive (grep -i)
+        #[arg(short = 'i', long = "ignore-case")]
+        ignore_case: bool,
+        /// Word boundary (grep -w)
+        #[arg(short = 'w', long = "word-regexp")]
+        word_regexp: bool,
+        /// Extra ripgrep arguments (e.g., --glob)
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         extra_args: Vec<String>,
     },
@@ -383,6 +396,10 @@ enum Commands {
         /// Remove RTK artifacts for the selected assistant mode
         #[arg(long)]
         uninstall: bool,
+
+        /// Hook type to install: "script" (rtk-rewrite.sh, default) or "binary" (rtk hook claude)
+        #[arg(long = "hook-type", value_enum, default_value_t = init::HookType::Script)]
+        hook_type: init::HookType,
 
         /// Target Codex CLI (uses AGENTS.md + RTK.md, no Claude hook patching)
         #[arg(long)]
@@ -606,6 +623,16 @@ enum Commands {
         args: Vec<OsString>,
     },
 
+    /// Read stdin and reduce tokens (pipe-as-filter mode)
+    Pipe {
+        /// Filter to apply (cargo-test, pytest, go-test, go-build, tsc, vitest, grep, rg, find, fd, git-log, git-diff, git-status)
+        #[arg(long, short = 'f')]
+        filter: Option<String>,
+        /// Emit stdin unchanged (no filtering)
+        #[arg(long)]
+        passthrough: bool,
+    },
+
     /// Trust project-local TOML filters in current directory
     Trust {
         /// List all trusted projects
@@ -703,6 +730,19 @@ enum Commands {
         since: u64,
     },
 
+    /// Run command with safety checks and token-optimized output
+    Run {
+        /// Command string to execute
+        #[arg(short = 'c', long)]
+        command: String,
+    },
+
+    /// Hook processors for LLM CLI tools (Claude Code, Gemini CLI, Copilot, etc.)
+    Hook {
+        #[command(subcommand)]
+        command: HookCommands,
+    },
+
     /// Rewrite a raw command to its RTK equivalent (single source of truth for hooks)
     ///
     /// Exits 0 and prints the rewritten command if supported.
@@ -716,16 +756,21 @@ enum Commands {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
     },
-
-    /// Hook processors for LLM CLI tools (Gemini CLI, Copilot, etc.)
-    Hook {
-        #[command(subcommand)]
-        command: HookCommands,
-    },
 }
 
 #[derive(Subcommand)]
 enum HookCommands {
+    /// Check command for safety and rewrite (text protocol for debugging)
+    Check {
+        /// Agent type: claude or gemini
+        #[arg(long, default_value = "claude")]
+        agent: String,
+        /// Command to check
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        command: Vec<String>,
+    },
+    /// Claude Code JSON protocol handler (reads stdin, writes stdout)
+    Claude,
     /// Process Gemini CLI BeforeTool hook (reads JSON from stdin)
     Gemini,
     /// Process Copilot preToolUse hook (VS Code + Copilot CLI, reads JSON from stdin)
@@ -1662,8 +1707,18 @@ fn main() -> Result<()> {
             context_only,
             file_type,
             line_numbers: _, // no-op: line numbers always enabled in grep_cmd::run
+            ignore_case,
+            word_regexp,
             extra_args,
         } => {
+            let mut all_args = Vec::new();
+            if ignore_case {
+                all_args.push("-i".into());
+            }
+            if word_regexp {
+                all_args.push("-w".into());
+            }
+            all_args.extend(extra_args);
             grep_cmd::run(
                 &pattern,
                 &path,
@@ -1671,7 +1726,7 @@ fn main() -> Result<()> {
                 max,
                 context_only,
                 file_type.as_deref(),
-                &extra_args,
+                &all_args,
                 cli.verbose,
             )?;
         }
@@ -1687,6 +1742,7 @@ fn main() -> Result<()> {
             auto_patch,
             no_patch,
             uninstall,
+            hook_type,
             codex,
         } => {
             if show {
@@ -1728,6 +1784,7 @@ fn main() -> Result<()> {
                     hook_only,
                     codex,
                     patch_mode,
+                    hook_type,
                     cli.verbose,
                 )?;
             }
@@ -2087,7 +2144,35 @@ fn main() -> Result<()> {
             hook_audit_cmd::run(since, cli.verbose)?;
         }
 
+        Commands::Run { command } => {
+            let code = cmd::execute(&command, cli.verbose)?;
+            if code != 0 {
+                std::process::exit(code);
+            }
+        }
+
+        Commands::Pipe {
+            filter,
+            passthrough,
+        } => {
+            pipe_cmd::run(filter.as_deref(), passthrough)?;
+        }
+
         Commands::Hook { command } => match command {
+            HookCommands::Check { agent, command } => {
+                let cmd_str = command.join(" ");
+                let result = cmd::check_for_hook(&cmd_str, &agent);
+                let (output, _success, code) = cmd::hook::format_for_claude(result);
+                if code == 0 {
+                    println!("{}", output);
+                } else {
+                    eprintln!("{}", output);
+                    std::process::exit(code);
+                }
+            }
+            HookCommands::Claude => {
+                cmd::hook::claude::run()?;
+            }
             HookCommands::Gemini => {
                 hook_cmd::run_gemini()?;
             }
@@ -2350,7 +2435,26 @@ mod tests {
         }
     }
 
-    // #327: git commit -am "msg" was rejected by Clap
+    #[test]
+    fn test_git_commit_file_flag() {
+        // -F reads commit message from file — trailing_var_arg passes it through unchanged
+        let cli = Cli::try_parse_from(["rtk", "git", "commit", "-F", "/tmp/msg.txt"]).unwrap();
+        match cli.command {
+            Commands::Git {
+                command: GitCommands::Commit { args },
+                ..
+            } => {
+                assert_eq!(
+                    args,
+                    vec!["-F", "/tmp/msg.txt"],
+                    "-F flag and path should pass through as flat args"
+                );
+            }
+            _ => panic!("Expected Git Commit command"),
+        }
+    }
+
+    // #327: git commit -am "msg" was rejected by Clap before trailing_var_arg fix
     #[test]
     fn test_git_commit_am_flag() {
         let cli = Cli::try_parse_from(["rtk", "git", "commit", "-am", "quick fix"]).unwrap();
@@ -2359,14 +2463,58 @@ mod tests {
                 command: GitCommands::Commit { args },
                 ..
             } => {
-                assert_eq!(args, vec!["-am", "quick fix"]);
+                assert_eq!(
+                    args,
+                    vec!["-am", "quick fix"],
+                    "-am combined flag should pass through (PR #327 regression test)"
+                );
             }
             _ => panic!("Expected Git Commit command"),
         }
     }
 
     #[test]
-    fn test_git_commit_amend() {
+    fn test_git_commit_amend_no_edit() {
+        // --amend --no-edit: amend previous commit keeping its message
+        let cli = Cli::try_parse_from(["rtk", "git", "commit", "--amend", "--no-edit"]).unwrap();
+        match cli.command {
+            Commands::Git {
+                command: GitCommands::Commit { args },
+                ..
+            } => {
+                assert_eq!(
+                    args,
+                    vec!["--amend", "--no-edit"],
+                    "--amend --no-edit should pass through as flat args"
+                );
+            }
+            _ => panic!("Expected Git Commit command"),
+        }
+    }
+
+    #[test]
+    fn test_git_commit_message_and_amend() {
+        // -m with --amend: amend with a new message
+        let cli =
+            Cli::try_parse_from(["rtk", "git", "commit", "-m", "fix: update", "--amend"]).unwrap();
+        match cli.command {
+            Commands::Git {
+                command: GitCommands::Commit { args },
+                ..
+            } => {
+                assert_eq!(
+                    args,
+                    vec!["-m", "fix: update", "--amend"],
+                    "message flag and --amend should coexist as flat args"
+                );
+            }
+            _ => panic!("Expected Git Commit command"),
+        }
+    }
+
+    #[test]
+    fn test_git_commit_amend_with_message() {
+        // upstream's test: --amend before -m (order shouldn't matter)
         let cli =
             Cli::try_parse_from(["rtk", "git", "commit", "--amend", "-m", "new msg"]).unwrap();
         match cli.command {
@@ -2374,7 +2522,11 @@ mod tests {
                 command: GitCommands::Commit { args },
                 ..
             } => {
-                assert_eq!(args, vec!["--amend", "-m", "new msg"]);
+                assert_eq!(
+                    args,
+                    vec!["--amend", "-m", "new msg"],
+                    "--amend -m ordering should be preserved"
+                );
             }
             _ => panic!("Expected Git Commit command"),
         }
@@ -2430,7 +2582,8 @@ mod tests {
                         "body",
                         "--message",
                         "footer"
-                    ]
+                    ],
+                    "multiple --message flags should all pass through as flat args"
                 );
             }
             _ => panic!("Expected Git Commit command"),
@@ -2631,5 +2784,15 @@ mod tests {
                 _ => panic!("expected Rewrite command"),
             }
         }
+    }
+
+    #[test]
+    fn test_grep_case_insensitive_and_word_flags_parsed() {
+        let cli = Cli::try_parse_from(["rtk", "grep", "-i", "-w", "pattern"]);
+        assert!(
+            cli.is_ok(),
+            "grep -i -w must parse without error: {:?}",
+            cli.err()
+        );
     }
 }

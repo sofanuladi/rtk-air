@@ -1,3 +1,4 @@
+use crate::stream::{FilterMode, StdinMode, StreamFilter};
 use crate::tracking;
 use crate::utils::{resolved_command, truncate};
 use anyhow::{Context, Result};
@@ -122,8 +123,190 @@ fn run_build(args: &[String], verbose: u8) -> Result<()> {
     run_cargo_filtered("build", args, verbose, filter_cargo_build)
 }
 
+/// Progressive streaming filter for `cargo test` output.
+///
+/// Replicates `filter_cargo_test` logic line-by-line. Defers all output to
+/// `flush()` so the full failure+summary picture is available before emitting.
+pub struct CargoTestStreamFilter {
+    failures: Vec<String>,
+    summary_lines: Vec<String>,
+    in_failure_section: bool,
+    current_failure: Vec<String>,
+}
+
+impl CargoTestStreamFilter {
+    pub fn new() -> Self {
+        Self {
+            failures: Vec::new(),
+            summary_lines: Vec::new(),
+            in_failure_section: false,
+            current_failure: Vec::new(),
+        }
+    }
+}
+
+impl Default for CargoTestStreamFilter {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl StreamFilter for CargoTestStreamFilter {
+    fn feed_line(&mut self, line: &str) -> Option<String> {
+        // Skip compilation lines
+        if line.trim_start().starts_with("Compiling")
+            || line.trim_start().starts_with("Downloading")
+            || line.trim_start().starts_with("Downloaded")
+            || line.trim_start().starts_with("Finished")
+        {
+            return None;
+        }
+
+        // Skip "running N tests" and individual "test ... ok" lines
+        if line.starts_with("running ") || (line.starts_with("test ") && line.ends_with("... ok")) {
+            return None;
+        }
+
+        // Detect failures section
+        if line == "failures:" {
+            self.in_failure_section = true;
+            return None;
+        }
+
+        if self.in_failure_section {
+            if line.starts_with("test result:") {
+                self.in_failure_section = false;
+                self.summary_lines.push(line.to_string());
+            } else if line.starts_with("    ") || line.starts_with("---- ") {
+                self.current_failure.push(line.to_string());
+            } else if line.trim().is_empty() && !self.current_failure.is_empty() {
+                let block = self.current_failure.join("\n");
+                self.failures.push(block);
+                self.current_failure.clear();
+            } else if !line.trim().is_empty() {
+                self.current_failure.push(line.to_string());
+            }
+        }
+
+        // Capture test result summary outside failure section
+        if !self.in_failure_section && line.starts_with("test result:") {
+            self.summary_lines.push(line.to_string());
+        }
+
+        None
+    }
+
+    fn flush(&mut self) -> String {
+        // Close any open failure block
+        if !self.current_failure.is_empty() {
+            let block = self.current_failure.join("\n");
+            self.failures.push(block);
+            self.current_failure.clear();
+        }
+
+        build_cargo_test_summary(&self.failures, &self.summary_lines)
+    }
+}
+
+/// Build the formatted cargo test output from accumulated failures + summaries.
+///
+/// Shared by `filter_cargo_test` (buffered) and `CargoTestStreamFilter`
+/// (streaming) to ensure identical output format.
+fn build_cargo_test_summary(failures: &[String], summary_lines: &[String]) -> String {
+    let mut result = String::new();
+
+    if failures.is_empty() && !summary_lines.is_empty() {
+        // All passed - try to aggregate
+        let mut aggregated: Option<AggregatedTestResult> = None;
+        let mut all_parsed = true;
+
+        for line in summary_lines {
+            if let Some(parsed) = AggregatedTestResult::parse_line(line) {
+                if let Some(ref mut agg) = aggregated {
+                    agg.merge(&parsed);
+                } else {
+                    aggregated = Some(parsed);
+                }
+            } else {
+                all_parsed = false;
+                break;
+            }
+        }
+
+        if all_parsed {
+            if let Some(agg) = aggregated {
+                if agg.suites > 0 {
+                    return agg.format_compact();
+                }
+            }
+        }
+
+        // Fallback: use original behavior if regex failed
+        for line in summary_lines {
+            result.push_str(&format!("✓ {}\n", line));
+        }
+        return result.trim().to_string();
+    }
+
+    if !failures.is_empty() {
+        result.push_str(&format!("FAILURES ({}):\n", failures.len()));
+        result.push_str("═══════════════════════════════════════\n");
+        for (i, failure) in failures.iter().enumerate().take(10) {
+            result.push_str(&format!("{}. {}\n", i + 1, truncate(failure, 200)));
+        }
+        if failures.len() > 10 {
+            result.push_str(&format!("\n... +{} more failures\n", failures.len() - 10));
+        }
+        result.push('\n');
+    }
+
+    for line in summary_lines {
+        result.push_str(&format!("{}\n", line));
+    }
+
+    result.trim().to_string()
+}
+
 fn run_test(args: &[String], verbose: u8) -> Result<()> {
-    run_cargo_filtered("test", args, verbose, filter_cargo_test)
+    let timer = tracking::TimedExecution::start();
+
+    let mut cmd = resolved_command("cargo");
+    cmd.arg("test");
+    let restored_args = restore_double_dash(args);
+    for arg in &restored_args {
+        cmd.arg(arg);
+    }
+
+    if verbose > 0 {
+        eprintln!("Running: cargo test {}", restored_args.join(" "));
+    }
+
+    let filter = CargoTestStreamFilter::new();
+    let result = crate::stream::run_streaming(
+        &mut cmd,
+        StdinMode::Inherit,
+        FilterMode::Streaming(Box::new(filter)),
+    )
+    .context("Failed to run cargo test")?;
+
+    if let Some(hint) = crate::tee::tee_and_hint(&result.raw, "cargo_test", result.exit_code) {
+        println!("{}\n{}", result.filtered, hint);
+    } else {
+        println!("{}", result.filtered);
+    }
+
+    timer.track(
+        &format!("cargo test {}", args.join(" ")),
+        &format!("rtk cargo test {}", args.join(" ")),
+        &result.raw,
+        &result.filtered,
+    );
+
+    if result.exit_code != 0 {
+        std::process::exit(result.exit_code);
+    }
+
+    Ok(())
 }
 
 fn run_clippy(args: &[String], verbose: u8) -> Result<()> {
@@ -746,7 +929,7 @@ impl AggregatedTestResult {
 }
 
 /// Filter cargo test output - show failures + summary only
-fn filter_cargo_test(output: &str) -> String {
+pub(crate) fn filter_cargo_test(output: &str) -> String {
     let mut failures: Vec<String> = Vec::new();
     let mut summary_lines: Vec<String> = Vec::new();
     let mut in_failure_section = false;
@@ -1795,5 +1978,179 @@ error: test run failed
             "should fall back to raw summary: {}",
             result
         );
+    }
+
+    // ── CargoTestStreamFilter tests ────────────────────────────────────────────
+
+    const CARGO_ALL_PASS: &str = r#"   Compiling rtk v0.5.0
+    Finished test [unoptimized + debuginfo] target(s) in 2.53s
+     Running target/debug/deps/rtk-abc123
+
+running 15 tests
+test utils::tests::test_truncate_short_string ... ok
+test utils::tests::test_truncate_long_string ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+"#;
+
+    const CARGO_WITH_FAILURE: &str = r#"running 5 tests
+test foo::test_a ... ok
+test foo::test_b ... FAILED
+test foo::test_c ... ok
+
+failures:
+
+---- foo::test_b stdout ----
+thread 'foo::test_b' panicked at 'assert_eq!(1, 2)'
+
+failures:
+    foo::test_b
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+"#;
+
+    #[test]
+    fn test_cargo_test_stream_filter_feed_and_flush_all_pass() {
+        let mut f = CargoTestStreamFilter::new();
+        for line in CARGO_ALL_PASS.lines() {
+            assert_eq!(
+                f.feed_line(line),
+                None,
+                "streaming filter must defer output"
+            );
+        }
+        let output = f.flush();
+        assert!(output.contains("cargo test:"), "output={}", output);
+        assert!(output.contains("15 passed"), "output={}", output);
+    }
+
+    #[test]
+    fn test_cargo_test_stream_filter_feed_and_flush_with_failure() {
+        let mut f = CargoTestStreamFilter::new();
+        for line in CARGO_WITH_FAILURE.lines() {
+            f.feed_line(line);
+        }
+        let output = f.flush();
+        assert!(output.contains("FAILURES"), "output={}", output);
+        assert!(output.contains("test_b"), "output={}", output);
+    }
+
+    #[test]
+    fn test_cargo_test_stream_filter_matches_buffered_all_pass() {
+        let buffered = filter_cargo_test(CARGO_ALL_PASS);
+        let mut f = CargoTestStreamFilter::new();
+        for line in CARGO_ALL_PASS.lines() {
+            f.feed_line(line);
+        }
+        let streamed = f.flush();
+        assert_eq!(streamed.trim(), buffered.trim());
+    }
+
+    #[test]
+    fn test_cargo_test_stream_filter_matches_buffered_with_failures() {
+        let buffered = filter_cargo_test(CARGO_WITH_FAILURE);
+        let mut f = CargoTestStreamFilter::new();
+        for line in CARGO_WITH_FAILURE.lines() {
+            f.feed_line(line);
+        }
+        let streamed = f.flush();
+        assert_eq!(streamed.trim(), buffered.trim());
+    }
+
+    #[test]
+    fn test_cargo_test_stream_filter_default_equals_new() {
+        let mut f1 = CargoTestStreamFilter::new();
+        let mut f2 = CargoTestStreamFilter::default();
+        assert_eq!(f1.flush(), f2.flush());
+    }
+
+    // ── additional restore_double_dash edge case tests ─────────────────────
+    // (adapted from hooks-v2's split_at_double_dash tests to cover extra cases)
+
+    #[test]
+    fn test_restore_double_dash_with_flag_before_separator() {
+        // rtk cargo test --lib -- --test-threads=1
+        // Clap gives ["--lib", "--test-threads=1"] (-- stripped)
+        let args = vec!["--lib".into(), "--test-threads=1".into()];
+        let raw = vec![
+            "rtk".into(),
+            "cargo".into(),
+            "test".into(),
+            "--lib".into(),
+            "--".into(),
+            "--test-threads=1".into(),
+        ];
+        let result = restore_double_dash_with_raw(&args, &raw);
+        assert_eq!(result, vec!["--lib", "--", "--test-threads=1"]);
+    }
+
+    #[test]
+    fn test_restore_double_dash_bare_separator_no_args_after() {
+        // rtk cargo test --lib --  (bare -- with nothing after)
+        // Clap gives ["--lib"] (-- stripped, nothing after it)
+        let args = vec!["--lib".into()];
+        let raw = vec![
+            "rtk".into(),
+            "cargo".into(),
+            "test".into(),
+            "--lib".into(),
+            "--".into(),
+        ];
+        let result = restore_double_dash_with_raw(&args, &raw);
+        // Should insert -- even though nothing follows it
+        assert_eq!(result, vec!["--lib", "--"]);
+    }
+
+    #[test]
+    fn test_restore_double_dash_no_separator_in_raw() {
+        // rtk cargo test --lib (no -- anywhere)
+        let args = vec!["--lib".into()];
+        let raw = vec!["rtk".into(), "cargo".into(), "test".into(), "--lib".into()];
+        let result = restore_double_dash_with_raw(&args, &raw);
+        // No --, args unchanged
+        assert_eq!(result, vec!["--lib"]);
+    }
+
+    #[test]
+    fn test_restore_double_dash_multiple_args_before_and_after() {
+        // rtk cargo test --lib my_test -- --nocapture --test-threads=4
+        let args = vec![
+            "--lib".into(),
+            "my_test".into(),
+            "--nocapture".into(),
+            "--test-threads=4".into(),
+        ];
+        let raw = vec![
+            "rtk".into(),
+            "cargo".into(),
+            "test".into(),
+            "--lib".into(),
+            "my_test".into(),
+            "--".into(),
+            "--nocapture".into(),
+            "--test-threads=4".into(),
+        ];
+        let result = restore_double_dash_with_raw(&args, &raw);
+        assert_eq!(
+            result,
+            vec!["--lib", "my_test", "--", "--nocapture", "--test-threads=4"]
+        );
+    }
+
+    #[test]
+    fn test_restore_double_dash_nextest() {
+        // rtk cargo nextest run -- --test-threads 1
+        let args = vec!["--test-threads".into(), "1".into()];
+        let raw = vec![
+            "rtk".into(),
+            "cargo".into(),
+            "nextest".into(),
+            "run".into(),
+            "--".into(),
+            "--test-threads".into(),
+            "1".into(),
+        ];
+        let result = restore_double_dash_with_raw(&args, &raw);
+        assert_eq!(result, vec!["--", "--test-threads", "1"]);
     }
 }
