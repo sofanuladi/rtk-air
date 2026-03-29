@@ -40,6 +40,7 @@ pub const PATTERNS: &[&str] = &[
     r"^wget\s+",
     r"^(python3?\s+-m\s+)?mypy(\s|$)",
     // Python tooling
+    r"^pyright(\s|$)",
     r"^ruff\s+(check|format)",
     r"^(python\s+-m\s+)?pytest(\s|$)",
     r"^(pip3?|uv\s+pip)\s+(list|outdated|install)",
@@ -298,6 +299,14 @@ pub const RULES: &[RtkRule] = &[
         subcmd_status: &[],
     },
     // Python tooling
+    RtkRule {
+        rtk_cmd: "rtk pyright",
+        rewrite_prefixes: &["pyright"],
+        category: "Python",
+        savings_pct: 80.0,
+        subcmd_savings: &[],
+        subcmd_status: &[],
+    },
     RtkRule {
         rtk_cmd: "rtk ruff",
         rewrite_prefixes: &["ruff"],
