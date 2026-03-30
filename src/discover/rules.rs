@@ -51,6 +51,7 @@ pub const PATTERNS: &[&str] = &[
     r"^(?:bundle\s+exec\s+)?(?:bin/)?(?:rake|rails)\s+test",
     r"^(?:bundle\s+exec\s+)?rspec(?:\s|$)",
     r"^(?:bundle\s+exec\s+)?rubocop(?:\s|$)",
+    r"^(?:bundle\s+exec\s+)?(?:bin/)?tapioca(?:\s|$)",
     // AWS CLI
     r"^aws\s+",
     // PostgreSQL
@@ -377,6 +378,14 @@ pub const RULES: &[RtkRule] = &[
         category: "Build",
         savings_pct: 65.0,
         subcmd_savings: &[],
+        subcmd_status: &[],
+    },
+    RtkRule {
+        rtk_cmd: "rtk tapioca",
+        rewrite_prefixes: &["bundle exec tapioca", "bin/tapioca", "tapioca"],
+        category: "Ruby",
+        savings_pct: 98.0,
+        subcmd_savings: &[("gems", 98.0), ("dsl", 95.0), ("annotations", 95.0)],
         subcmd_status: &[],
     },
     // AWS CLI
