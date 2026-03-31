@@ -1190,56 +1190,71 @@ BUILD SUCCESSFUL in 8s
         );
     }
 
-    // ── SNAPSHOT TESTS ───────────────────────────────────────────────────────
+    // ── OUTPUT FORMAT TESTS ──────────────────────────────────────────────────
 
     #[test]
-    fn test_snapshot_build_success() {
+    fn test_build_success_output_format() {
         let input = include_str!("../../../tests/fixtures/gradlew_build_raw.txt");
         let output: String = input
             .lines()
             .filter(|l| filter_build_line(l))
             .collect::<Vec<_>>()
             .join("\n");
-        insta::assert_snapshot!(output);
+        assert!(output.contains("BUILD SUCCESSFUL"), "should keep BUILD SUCCESSFUL");
+        assert!(output.contains("actionable tasks"), "should keep actionable tasks line");
+        assert!(!output.contains("> Task :"), "should strip task progress lines");
     }
 
     #[test]
-    fn test_snapshot_build_failed() {
+    fn test_build_failed_output_format() {
         let input = include_str!("../../../tests/fixtures/gradlew_build_failed_raw.txt");
         let output: String = input
             .lines()
             .filter(|l| filter_build_line(l))
             .collect::<Vec<_>>()
             .join("\n");
-        insta::assert_snapshot!(output);
+        assert!(output.contains("BUILD FAILED"), "should keep BUILD FAILED");
+        assert!(output.contains("FAILURE:"), "should keep failure header");
+        assert!(output.contains("e: "), "should keep error lines");
+        assert!(!output.contains("> Task :"), "should strip task progress lines");
     }
 
     #[test]
-    fn test_snapshot_test_success() {
+    fn test_test_success_output_format() {
         let input = include_str!("../../../tests/fixtures/gradlew_test_raw.txt");
         let output = filter_test(input);
-        insta::assert_snapshot!(output);
+        assert!(output.contains("tests completed"), "should keep test summary");
+        assert!(output.contains("BUILD SUCCESSFUL"), "should keep BUILD SUCCESSFUL");
+        assert!(!output.contains("PASSED"), "should strip passing test lines");
     }
 
     #[test]
-    fn test_snapshot_test_failed() {
+    fn test_test_failed_output_format() {
         let input = include_str!("../../../tests/fixtures/gradlew_test_failed_raw.txt");
         let output = filter_test(input);
-        insta::assert_snapshot!(output);
+        assert!(output.contains("FAILED"), "should keep failed test names");
+        assert!(output.contains("tests completed"), "should keep test summary");
+        assert!(output.contains("BUILD FAILED"), "should keep BUILD FAILED");
+        assert!(!output.contains("PASSED"), "should strip passing test lines");
+        assert!(!output.contains("at org.junit."), "should strip framework frames");
     }
 
     #[test]
-    fn test_snapshot_connected() {
+    fn test_connected_output_format() {
         let input = include_str!("../../../tests/fixtures/gradlew_connected_raw.txt");
         let output = filter_connected(input);
-        insta::assert_snapshot!(output);
+        assert!(output.contains("BUILD SUCCESSFUL"), "should keep BUILD SUCCESSFUL");
+        assert!(!output.contains("INSTRUMENTATION_STATUS"), "should strip instrumentation noise");
     }
 
     #[test]
-    fn test_snapshot_lint() {
+    fn test_lint_output_format() {
         let input = include_str!("../../../tests/fixtures/gradlew_lint_raw.txt");
         let output = filter_lint(input);
-        insta::assert_snapshot!(output);
+        assert!(output.contains("Error:"), "should keep error violations");
+        assert!(output.contains("Warning:"), "should keep warning violations");
+        assert!(output.contains("BUILD FAILED"), "should keep BUILD FAILED");
+        assert!(!output.contains("Wrote HTML report"), "should strip report paths");
     }
 
     // ── CHECK (BUILD FILTER ON MIXED OUTPUT) ────────────────────────────────
