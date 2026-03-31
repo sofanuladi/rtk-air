@@ -1,7 +1,0 @@
----
-source: src/gradlew_cmd.rs
-expression: output
----
-6 tests completed, 0 failed
-BUILD SUCCESSFUL in 18s
-4 actionable tasks: 1 executed, 3 up-to-date
