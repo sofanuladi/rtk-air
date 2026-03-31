@@ -220,7 +220,7 @@ where
     }
     progress.finish();
 
-    let stderr_lines = stderr_handle.join().unwrap_or_default();
+    let stderr_lines = stderr_handle.join().expect("stderr collector thread panicked");
     let status = child.wait().context("Failed to wait for gradlew")?;
     let exit_code = status.code().unwrap_or(1);
 
@@ -294,7 +294,7 @@ where
     }
     progress.finish();
 
-    let stderr_lines = stderr_handle.join().unwrap_or_default();
+    let stderr_lines = stderr_handle.join().expect("stderr collector thread panicked");
     let status = child.wait().context("Failed to wait for gradlew")?;
     let exit_code = status.code().unwrap_or(1);
 
