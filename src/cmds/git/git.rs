@@ -610,7 +610,7 @@ fn truncate_line(line: &str, width: usize) -> String {
     }
 }
 
-/// Keep `git status --porcelain -b -uall` output intact while stripping blank lines.
+/// Preserve RTK's branch/clean framing while keeping porcelain file lines intact.
 fn format_status_output(porcelain: &str) -> String {
     let lines: Vec<&str> = porcelain
         .lines()
@@ -621,7 +621,26 @@ fn format_status_output(porcelain: &str) -> String {
         return "Clean working tree".to_string();
     }
 
-    lines.join("\n")
+    let mut output = Vec::new();
+
+    if let Some(branch_line) = lines.first() {
+        if branch_line.starts_with("##") {
+            let branch = branch_line.trim_start_matches("## ");
+            output.push(format!("* {}", branch));
+        } else {
+            output.push((*branch_line).to_string());
+        }
+    }
+
+    for line in lines.iter().skip(1) {
+        output.push((*line).to_string());
+    }
+
+    if lines.len() == 1 && lines[0].starts_with("##") {
+        output.push("clean — nothing to commit".to_string());
+    }
+
+    output.join("\n")
 }
 
 /// Minimal filtering for git status with user-provided args
@@ -1764,14 +1783,14 @@ mod tests {
     fn test_format_status_output_clean() {
         let porcelain = "## main...origin/main\n";
         let result = format_status_output(porcelain);
-        assert_eq!(result, "## main...origin/main");
+        assert_eq!(result, "* main...origin/main\nclean — nothing to commit");
     }
 
     #[test]
     fn test_format_status_output_preserves_nested_untracked_paths() {
         let porcelain = "## main\n?? tmp/c.txt\n?? tmp/nested/d.txt\n";
         let result = format_status_output(porcelain);
-        assert!(result.contains("## main"));
+        assert!(result.contains("* main"));
         assert!(result.contains("?? tmp/c.txt"));
         assert!(result.contains("?? tmp/nested/d.txt"));
         assert!(
@@ -1790,7 +1809,7 @@ A  added.rs
 ?? untracked.txt
 "#;
         let result = format_status_output(porcelain);
-        assert!(result.contains("## main"));
+        assert!(result.contains("* main"));
         assert!(result.contains("M  staged.rs"));
         assert!(result.contains(" M modified.rs"));
         assert!(result.contains("A  added.rs"));
@@ -1804,7 +1823,7 @@ A  added.rs
     fn test_format_status_output_preserves_rename_and_conflict_lines() {
         let porcelain = "## main\nR  old.rs -> new.rs\nUU conflict.rs\nMM mixed.rs\n";
         let result = format_status_output(porcelain);
-        assert!(result.contains("## main"));
+        assert!(result.contains("* main"));
         assert!(result.contains("R  old.rs -> new.rs"));
         assert!(result.contains("UU conflict.rs"));
         assert!(result.contains("MM mixed.rs"));
@@ -2038,7 +2057,7 @@ no changes added to commit (use "git add" and/or "git commit -a")
         let porcelain = "## main\n M สวัสดี.txt\n?? ทดสอบ.rs\n";
         let result = format_status_output(porcelain);
         // Should not panic
-        assert!(result.contains("## main"));
+        assert!(result.contains("* main"));
         assert!(result.contains("สวัสดี.txt"));
         assert!(result.contains("ทดสอบ.rs"));
     }
@@ -2047,7 +2066,7 @@ no changes added to commit (use "git add" and/or "git commit -a")
     fn test_format_status_output_emoji_filename() {
         let porcelain = "## main\nA  🎉-party.txt\n M 日本語ファイル.rs\n";
         let result = format_status_output(porcelain);
-        assert!(result.contains("## main"));
+        assert!(result.contains("* main"));
     }
 
     /// Regression test: --oneline and other user format flags must preserve all commits.
