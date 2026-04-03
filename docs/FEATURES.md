@@ -295,12 +295,12 @@ rtk git status [args...]    # Supporte tous les drapeaux git status
 **Avant / Apres :**
 ```
 # git status (~20 lignes, ~400 tokens)      # rtk git status (~5 lignes, ~80 tokens)
-On branch main                               main | 3M 1? 1A
-Your branch is up to date with               M src/main.rs
+On branch main                               ## main...origin/main
+Your branch is up to date with                M src/main.rs
   'origin/main'.                              M src/git.rs
                                               M tests/test_git.rs
-Changes not staged for commit:                ? new_file.txt
-  (use "git add <file>..." to update)        A staged_file.rs
+Changes not staged for commit:               ?? new_file.txt
+  (use "git add <file>..." to update)        A  staged_file.rs
   modified:   src/main.rs
   modified:   src/git.rs
   ...
