@@ -33,6 +33,12 @@ fn git_cmd(global_args: &[String]) -> Command {
     cmd
 }
 
+fn build_default_status_command(global_args: &[String]) -> Command {
+    let mut cmd = git_cmd(global_args);
+    cmd.args(["status", "--porcelain", "-b", "-uall"]);
+    cmd
+}
+
 pub fn run(
     cmd: GitCommand,
     args: &[String],
@@ -599,7 +605,7 @@ fn truncate_line(line: &str, width: usize) -> String {
     }
 }
 
-/// Keep `git status --porcelain -b` output intact while stripping blank lines.
+/// Keep `git status --porcelain -b -uall` output intact while stripping blank lines.
 fn format_status_output(porcelain: &str) -> String {
     let lines: Vec<&str> = porcelain
         .lines()
@@ -704,8 +710,7 @@ fn run_status(args: &[String], verbose: u8, global_args: &[String]) -> Result<i3
         .map(|o| String::from_utf8_lossy(&o.stdout).to_string())
         .unwrap_or_default();
 
-    let output = git_cmd(global_args)
-        .args(["status", "--porcelain", "-b"])
+    let output = build_default_status_command(global_args)
         .output()
         .context("Failed to run git status")?;
 
@@ -847,23 +852,25 @@ fn run_commit(args: &[String], verbose: u8, global_args: &[String]) -> Result<i3
         println!("{}", compact);
 
         timer.track(&original_cmd, "rtk git commit", &raw_output, &compact);
-    } else if stderr.contains("nothing to commit") || stdout.contains("nothing to commit") {
-        println!("ok (nothing to commit)");
-        timer.track(
-            &original_cmd,
-            "rtk git commit",
-            &raw_output,
-            "ok (nothing to commit)",
-        );
     } else {
-        if !stderr.trim().is_empty() {
-            eprint!("{}", stderr);
+        if stderr.contains("nothing to commit") || stdout.contains("nothing to commit") {
+            println!("ok (nothing to commit)");
+            timer.track(
+                &original_cmd,
+                "rtk git commit",
+                &raw_output,
+                "ok (nothing to commit)",
+            );
+        } else {
+            if !stderr.trim().is_empty() {
+                eprint!("{}", stderr);
+            }
+            if !stdout.trim().is_empty() {
+                eprint!("{}", stdout);
+            }
+            timer.track(&original_cmd, "rtk git commit", &raw_output, &raw_output);
+            return Ok(exit_code_from_output(&output, "git"));
         }
-        if !stdout.trim().is_empty() {
-            eprint!("{}", stdout);
-        }
-        timer.track(&original_cmd, "rtk git commit", &raw_output, &raw_output);
-        return Ok(exit_code_from_output(&output, "git"));
     }
 
     Ok(0)
@@ -1638,6 +1645,13 @@ mod tests {
     }
 
     #[test]
+    fn test_build_default_status_command_includes_uall() {
+        let cmd = build_default_status_command(&[]);
+        let args: Vec<_> = cmd.get_args().collect();
+        assert_eq!(args, vec!["status", "--porcelain", "-b", "-uall"]);
+    }
+
+    #[test]
     fn test_compact_diff() {
         let diff = r#"diff --git a/foo.rs b/foo.rs
 --- a/foo.rs
@@ -1767,6 +1781,20 @@ mod tests {
         assert!(result.contains("debug.log"));
         assert!(result.contains("test.sh"));
         assert!(!result.contains("Modified"));
+    }
+
+    #[test]
+    fn test_format_status_output_preserves_nested_untracked_paths() {
+        let porcelain = "## main\n?? tmp/c.txt\n?? tmp/nested/d.txt\n";
+        let result = format_status_output(porcelain);
+        assert!(result.contains("## main"));
+        assert!(result.contains("?? tmp/c.txt"));
+        assert!(result.contains("?? tmp/nested/d.txt"));
+        assert!(
+            result.lines().all(|line| line != "?? tmp/"),
+            "Nested untracked files must not collapse back to a directory marker:\n{}",
+            result
+        );
     }
 
     #[test]
