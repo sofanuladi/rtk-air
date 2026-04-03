@@ -1,6 +1,5 @@
 //! Filters git output — log, status, diff, and more — keeping just the essential info.
 
-use crate::core::config;
 use crate::core::tracking;
 use crate::core::utils::{exit_code_from_output, exit_code_from_status, resolved_command};
 use std::process::Stdio;
@@ -393,47 +392,8 @@ fn run_log(
     let mut cmd = git_cmd(global_args);
     cmd.arg("log");
 
-    // Check if user provided format flags
-    let has_format_flag = args.iter().any(|arg| {
-        arg.starts_with("--oneline") || arg.starts_with("--pretty") || arg.starts_with("--format")
-    });
-
-    // Check if user provided limit flag (-N, -n N, --max-count=N, --max-count N)
-    let has_limit_flag = args.iter().any(|arg| {
-        (arg.starts_with('-') && arg.chars().nth(1).is_some_and(|c| c.is_ascii_digit()))
-            || arg == "-n"
-            || arg.starts_with("--max-count")
-    });
-
-    // Apply RTK defaults only if user didn't specify them
-    // Use %b (body) to preserve first line of commit body for agent context
-    // (BREAKING CHANGE, Closes #xxx, design notes)
-    if !has_format_flag {
-        cmd.args(["--pretty=format:%h %s (%ar) <%an>%n%b%n---END---"]);
-    }
-
-    // Determine limit: respect user's explicit -N flag, use sensible defaults otherwise
-    let (limit, user_set_limit) = if has_limit_flag {
-        // User explicitly passed -N / -n N / --max-count=N → respect their choice
-        let n = parse_user_limit(args).unwrap_or(10);
-        (n, true)
-    } else if has_format_flag {
-        // --oneline / --pretty without -N: user wants compact output, allow more
-        cmd.arg("-50");
-        (50, false)
-    } else {
-        // No flags at all: default to 10
-        cmd.arg("-10");
-        (10, false)
-    };
-
-    // Only add --no-merges if user didn't explicitly request merge commits
-    let wants_merges = args
-        .iter()
-        .any(|arg| arg == "--merges" || arg == "--min-parents=2");
-    if !wants_merges {
-        cmd.arg("--no-merges");
-    }
+    let log_plan = build_log_plan(args);
+    cmd.args(&log_plan.injected_args);
 
     // Pass all user arguments
     for arg in args {
@@ -455,7 +415,12 @@ fn run_log(
     }
 
     // Post-process: truncate long messages, cap lines only if RTK set the default
-    let filtered = filter_log_output(&stdout, limit, user_set_limit, has_format_flag);
+    let filtered = filter_log_output(
+        &stdout,
+        log_plan.limit,
+        log_plan.user_set_limit,
+        log_plan.has_format_flag,
+    );
     println!("{}", filtered);
 
     timer.track(
@@ -466,6 +431,51 @@ fn run_log(
     );
 
     Ok(0)
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct LogPlan {
+    injected_args: Vec<String>,
+    limit: usize,
+    user_set_limit: bool,
+    has_format_flag: bool,
+}
+
+fn build_log_plan(args: &[String]) -> LogPlan {
+    let has_format_flag = args.iter().any(|arg| {
+        arg.starts_with("--oneline") || arg.starts_with("--pretty") || arg.starts_with("--format")
+    });
+
+    let has_limit_flag = args.iter().any(|arg| {
+        (arg.starts_with('-') && arg.chars().nth(1).is_some_and(|c| c.is_ascii_digit()))
+            || arg == "-n"
+            || arg.starts_with("--max-count")
+    });
+
+    let mut injected_args = Vec::new();
+
+    // Use %b to preserve the first lines of the commit body for agent context
+    // (BREAKING CHANGE, Closes #xxx, design notes).
+    if !has_format_flag {
+        injected_args.push("--pretty=format:%h %s (%ar) <%an>%n%b%n---END---".to_string());
+    }
+
+    let (limit, user_set_limit) = if has_limit_flag {
+        (parse_user_limit(args).unwrap_or(10), true)
+    } else if has_format_flag {
+        injected_args.push("-50".to_string());
+        (50, false)
+    } else {
+        injected_args.push("-10".to_string());
+        (10, false)
+    };
+
+    LogPlan {
+        injected_args,
+        limit,
+        user_set_limit,
+        has_format_flag,
+    }
 }
 
 /// Filter git log output: truncate long messages, cap lines
@@ -647,47 +657,24 @@ fn format_status_output(porcelain: &str) -> String {
         }
     }
 
-    // Build summary
-    let limits = config::limits();
-    let max_files = limits.status_max_files;
-    let max_untracked = limits.status_max_untracked;
-
     if staged > 0 {
         output.push_str(&format!("+ Staged: {} files\n", staged));
-        for f in staged_files.iter().take(max_files) {
+        for f in &staged_files {
             output.push_str(&format!("   {}\n", f));
-        }
-        if staged_files.len() > max_files {
-            output.push_str(&format!(
-                "   ... +{} more\n",
-                staged_files.len() - max_files
-            ));
         }
     }
 
     if modified > 0 {
         output.push_str(&format!("~ Modified: {} files\n", modified));
-        for f in modified_files.iter().take(max_files) {
+        for f in &modified_files {
             output.push_str(&format!("   {}\n", f));
-        }
-        if modified_files.len() > max_files {
-            output.push_str(&format!(
-                "   ... +{} more\n",
-                modified_files.len() - max_files
-            ));
         }
     }
 
     if untracked > 0 {
         output.push_str(&format!("? Untracked: {} files\n", untracked));
-        for f in untracked_files.iter().take(max_untracked) {
+        for f in &untracked_files {
             output.push_str(&format!("   {}\n", f));
-        }
-        if untracked_files.len() > max_untracked {
-            output.push_str(&format!(
-                "   ... +{} more\n",
-                untracked_files.len() - max_untracked
-            ));
         }
     }
 
@@ -937,25 +924,23 @@ fn run_commit(args: &[String], verbose: u8, global_args: &[String]) -> Result<i3
         println!("{}", compact);
 
         timer.track(&original_cmd, "rtk git commit", &raw_output, &compact);
+    } else if stderr.contains("nothing to commit") || stdout.contains("nothing to commit") {
+        println!("ok (nothing to commit)");
+        timer.track(
+            &original_cmd,
+            "rtk git commit",
+            &raw_output,
+            "ok (nothing to commit)",
+        );
     } else {
-        if stderr.contains("nothing to commit") || stdout.contains("nothing to commit") {
-            println!("ok (nothing to commit)");
-            timer.track(
-                &original_cmd,
-                "rtk git commit",
-                &raw_output,
-                "ok (nothing to commit)",
-            );
-        } else {
-            if !stderr.trim().is_empty() {
-                eprint!("{}", stderr);
-            }
-            if !stdout.trim().is_empty() {
-                eprint!("{}", stdout);
-            }
-            timer.track(&original_cmd, "rtk git commit", &raw_output, &raw_output);
-            return Ok(exit_code_from_output(&output, "git"));
+        if !stderr.trim().is_empty() {
+            eprint!("{}", stderr);
         }
+        if !stdout.trim().is_empty() {
+            eprint!("{}", stdout);
+        }
+        timer.track(&original_cmd, "rtk git commit", &raw_output, &raw_output);
+        return Ok(exit_code_from_output(&output, "git"));
     }
 
     Ok(0)
@@ -1878,8 +1863,7 @@ A  added.rs
     }
 
     #[test]
-    fn test_format_status_output_truncation() {
-        // Test that >15 staged files show "... +N more"
+    fn test_format_status_output_preserves_all_staged_files() {
         let mut porcelain = String::from("## main\n");
         for i in 1..=20 {
             porcelain.push_str(&format!("M  file{}.rs\n", i));
@@ -1888,14 +1872,13 @@ A  added.rs
         assert!(result.contains("+ Staged: 20 files"));
         assert!(result.contains("file1.rs"));
         assert!(result.contains("file15.rs"));
-        assert!(result.contains("... +5 more"));
-        assert!(!result.contains("file16.rs"));
-        assert!(!result.contains("file20.rs"));
+        assert!(result.contains("file16.rs"));
+        assert!(result.contains("file20.rs"));
+        assert!(!result.contains("... +"));
     }
 
     #[test]
-    fn test_format_status_modified_truncation() {
-        // Test that >15 modified files show "... +N more"
+    fn test_format_status_output_preserves_all_modified_files() {
         let mut porcelain = String::from("## main\n");
         for i in 1..=20 {
             porcelain.push_str(&format!(" M file{}.rs\n", i));
@@ -1904,13 +1887,13 @@ A  added.rs
         assert!(result.contains("~ Modified: 20 files"));
         assert!(result.contains("file1.rs"));
         assert!(result.contains("file15.rs"));
-        assert!(result.contains("... +5 more"));
-        assert!(!result.contains("file16.rs"));
+        assert!(result.contains("file16.rs"));
+        assert!(result.contains("file20.rs"));
+        assert!(!result.contains("... +"));
     }
 
     #[test]
-    fn test_format_status_untracked_truncation() {
-        // Test that >10 untracked files show "... +N more"
+    fn test_format_status_output_preserves_all_untracked_files() {
         let mut porcelain = String::from("## main\n");
         for i in 1..=15 {
             porcelain.push_str(&format!("?? file{}.rs\n", i));
@@ -1919,8 +1902,9 @@ A  added.rs
         assert!(result.contains("? Untracked: 15 files"));
         assert!(result.contains("file1.rs"));
         assert!(result.contains("file10.rs"));
-        assert!(result.contains("... +5 more"));
-        assert!(!result.contains("file11.rs"));
+        assert!(result.contains("file11.rs"));
+        assert!(result.contains("file15.rs"));
+        assert!(!result.contains("... +"));
     }
 
     #[test]
@@ -2048,6 +2032,47 @@ A  added.rs
     fn test_parse_user_limit_none() {
         let args: Vec<String> = vec!["--oneline".into()];
         assert_eq!(parse_user_limit(&args), None);
+    }
+
+    #[test]
+    fn test_build_log_plan_default_keeps_merge_commits() {
+        let plan = build_log_plan(&[]);
+        assert_eq!(plan.limit, 10);
+        assert!(!plan.user_set_limit);
+        assert!(!plan.has_format_flag);
+        assert!(
+            plan.injected_args
+                .iter()
+                .all(|arg| arg != "--no-merges"),
+            "Default git log plan must not drop merge commits"
+        );
+        assert!(
+            plan.injected_args
+                .iter()
+                .any(|arg| arg == "-10"),
+            "Default git log plan should still cap at 10 commits"
+        );
+    }
+
+    #[test]
+    fn test_build_log_plan_user_format_still_keeps_merges() {
+        let args = vec!["--oneline".to_string()];
+        let plan = build_log_plan(&args);
+        assert!(plan.has_format_flag);
+        assert_eq!(plan.limit, 50);
+        assert!(!plan.user_set_limit);
+        assert!(
+            plan.injected_args
+                .iter()
+                .all(|arg| arg != "--no-merges"),
+            "User format mode must not silently strip merge commits"
+        );
+        assert!(
+            plan.injected_args
+                .iter()
+                .any(|arg| arg == "-50"),
+            "User format mode should still expand the default window"
+        );
     }
 
     #[test]
@@ -2330,22 +2355,25 @@ no changes added to commit (use "git add" and/or "git commit -a")
     // --- truncation accuracy ---
 
     #[test]
-    fn test_format_status_overflow_count_exact() {
-        // 25 staged files, default status_max_files = 15
-        // Should show 15, overflow = 25 - 15 = 10, report "+10 more"
+    fn test_format_status_output_shows_every_file_when_many_are_dirty() {
         let mut porcelain = String::from("## main...origin/main\n");
         for i in 0..25 {
             porcelain.push_str(&format!("M  staged_file_{}.rs\n", i));
         }
         let result = format_status_output(&porcelain);
         assert!(
-            result.contains("+10 more"),
-            "Expected '+10 more' for 25 staged files (max_files=15), got:\n{}",
+            result.contains("staged_file_24.rs"),
+            "Expected the last staged file to remain visible, got:\n{}",
             result
         );
         assert!(
             result.contains("Staged: 25 files"),
             "Expected 'Staged: 25 files', got:\n{}",
+            result
+        );
+        assert!(
+            !result.contains("... +"),
+            "Status output must not hide dirty paths behind overflow markers:\n{}",
             result
         );
     }
