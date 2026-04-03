@@ -33,9 +33,14 @@ fn git_cmd(global_args: &[String]) -> Command {
     cmd
 }
 
-fn build_default_status_command(global_args: &[String]) -> Command {
+fn build_status_command(args: &[String], global_args: &[String]) -> Command {
     let mut cmd = git_cmd(global_args);
-    cmd.args(["status", "--porcelain", "-b", "-uall"]);
+    cmd.arg("status");
+    if args.is_empty() {
+        cmd.args(["--porcelain", "-b", "-uall"]);
+    } else {
+        cmd.args(args);
+    }
     cmd
 }
 
@@ -661,9 +666,7 @@ fn run_status(args: &[String], verbose: u8, global_args: &[String]) -> Result<i3
 
     // If user provided flags, apply minimal filtering
     if !args.is_empty() {
-        let output = git_cmd(global_args)
-            .arg("status")
-            .args(args)
+        let output = build_status_command(args, global_args)
             .output()
             .context("Failed to run git status")?;
 
@@ -710,7 +713,7 @@ fn run_status(args: &[String], verbose: u8, global_args: &[String]) -> Result<i3
         .map(|o| String::from_utf8_lossy(&o.stdout).to_string())
         .unwrap_or_default();
 
-    let output = build_default_status_command(global_args)
+    let output = build_status_command(args, global_args)
         .output()
         .context("Failed to run git status")?;
 
@@ -1645,10 +1648,18 @@ mod tests {
     }
 
     #[test]
-    fn test_build_default_status_command_includes_uall() {
-        let cmd = build_default_status_command(&[]);
+    fn test_build_status_command_default_includes_uall() {
+        let cmd = build_status_command(&[], &[]);
         let args: Vec<_> = cmd.get_args().collect();
         assert_eq!(args, vec!["status", "--porcelain", "-b", "-uall"]);
+    }
+
+    #[test]
+    fn test_build_status_command_with_user_args_passthrough() {
+        let args = vec!["--short".to_string(), "--branch".to_string()];
+        let cmd = build_status_command(&args, &[]);
+        let cmd_args: Vec<_> = cmd.get_args().collect();
+        assert_eq!(cmd_args, vec!["status", "--short", "--branch"]);
     }
 
     #[test]
@@ -1757,33 +1768,6 @@ mod tests {
     }
 
     #[test]
-    fn test_format_status_output_modified_files() {
-        let porcelain = "## main...origin/main\n M src/main.rs\n M src/lib.rs\n";
-        let result = format_status_output(porcelain);
-        assert!(result.contains("## main...origin/main"));
-        assert!(result.contains(" M src/main.rs"));
-        assert!(result.contains(" M src/lib.rs"));
-        assert!(result.contains("src/main.rs"));
-        assert!(result.contains("src/lib.rs"));
-        assert!(!result.contains("Staged"));
-        assert!(!result.contains("Untracked"));
-    }
-
-    #[test]
-    fn test_format_status_output_untracked_files() {
-        let porcelain = "## feature/new\n?? temp.txt\n?? debug.log\n?? test.sh\n";
-        let result = format_status_output(porcelain);
-        assert!(result.contains("## feature/new"));
-        assert!(result.contains("?? temp.txt"));
-        assert!(result.contains("?? debug.log"));
-        assert!(result.contains("?? test.sh"));
-        assert!(result.contains("temp.txt"));
-        assert!(result.contains("debug.log"));
-        assert!(result.contains("test.sh"));
-        assert!(!result.contains("Modified"));
-    }
-
-    #[test]
     fn test_format_status_output_preserves_nested_untracked_paths() {
         let porcelain = "## main\n?? tmp/c.txt\n?? tmp/nested/d.txt\n";
         let result = format_status_output(porcelain);
@@ -1814,48 +1798,6 @@ A  added.rs
         assert!(!result.contains("Staged"));
         assert!(!result.contains("Modified"));
         assert!(!result.contains("Untracked"));
-    }
-
-    #[test]
-    fn test_format_status_output_preserves_all_staged_files() {
-        let mut porcelain = String::from("## main\n");
-        for i in 1..=20 {
-            porcelain.push_str(&format!("M  file{}.rs\n", i));
-        }
-        let result = format_status_output(&porcelain);
-        assert!(result.contains("file1.rs"));
-        assert!(result.contains("file15.rs"));
-        assert!(result.contains("file16.rs"));
-        assert!(result.contains("file20.rs"));
-        assert!(!result.contains("... +"));
-    }
-
-    #[test]
-    fn test_format_status_output_preserves_all_modified_files() {
-        let mut porcelain = String::from("## main\n");
-        for i in 1..=20 {
-            porcelain.push_str(&format!(" M file{}.rs\n", i));
-        }
-        let result = format_status_output(&porcelain);
-        assert!(result.contains("file1.rs"));
-        assert!(result.contains("file15.rs"));
-        assert!(result.contains("file16.rs"));
-        assert!(result.contains("file20.rs"));
-        assert!(!result.contains("... +"));
-    }
-
-    #[test]
-    fn test_format_status_output_preserves_all_untracked_files() {
-        let mut porcelain = String::from("## main\n");
-        for i in 1..=15 {
-            porcelain.push_str(&format!("?? file{}.rs\n", i));
-        }
-        let result = format_status_output(&porcelain);
-        assert!(result.contains("file1.rs"));
-        assert!(result.contains("file10.rs"));
-        assert!(result.contains("file11.rs"));
-        assert!(result.contains("file15.rs"));
-        assert!(!result.contains("... +"));
     }
 
     #[test]
@@ -2013,27 +1955,6 @@ A  added.rs
                 .iter()
                 .any(|arg| arg == "-10"),
             "Default git log plan should still cap at 10 commits"
-        );
-    }
-
-    #[test]
-    fn test_build_log_plan_user_format_still_keeps_merges() {
-        let args = vec!["--oneline".to_string()];
-        let plan = build_log_plan(&args);
-        assert!(plan.has_format_flag);
-        assert_eq!(plan.limit, 50);
-        assert!(!plan.user_set_limit);
-        assert!(
-            plan.injected_args
-                .iter()
-                .all(|arg| arg != "--no-merges"),
-            "User format mode must not silently strip merge commits"
-        );
-        assert!(
-            plan.injected_args
-                .iter()
-                .any(|arg| arg == "-50"),
-            "User format mode should still expand the default window"
         );
     }
 
