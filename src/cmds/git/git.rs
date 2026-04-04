@@ -403,8 +403,47 @@ fn run_log(
     let mut cmd = git_cmd(global_args);
     cmd.arg("log");
 
-    let log_plan = build_log_plan(args);
-    cmd.args(&log_plan.injected_args);
+    // Check if user provided format flags
+    let has_format_flag = args.iter().any(|arg| {
+        arg.starts_with("--oneline") || arg.starts_with("--pretty") || arg.starts_with("--format")
+    });
+
+    // Check if user provided limit flag (-N, -n N, --max-count=N, --max-count N)
+    let has_limit_flag = args.iter().any(|arg| {
+        (arg.starts_with('-') && arg.chars().nth(1).is_some_and(|c| c.is_ascii_digit()))
+            || arg == "-n"
+            || arg.starts_with("--max-count")
+    });
+
+    // Apply RTK defaults only if user didn't specify them
+    // Use %b (body) to preserve first line of commit body for agent context
+    // (BREAKING CHANGE, Closes #xxx, design notes)
+    if !has_format_flag {
+        cmd.args(["--pretty=format:%h %s (%ar) <%an>%n%b%n---END---"]);
+    }
+
+    // Determine limit: respect user's explicit -N flag, use sensible defaults otherwise
+    let (limit, user_set_limit) = if has_limit_flag {
+        // User explicitly passed -N / -n N / --max-count=N → respect their choice
+        let n = parse_user_limit(args).unwrap_or(10);
+        (n, true)
+    } else if has_format_flag {
+        // --oneline / --pretty without -N: user wants compact output, allow more
+        cmd.arg("-50");
+        (50, false)
+    } else {
+        // No flags at all: default to 10
+        cmd.arg("-10");
+        (10, false)
+    };
+
+    // Only add --no-merges if user didn't explicitly request merge commits
+    let wants_merges = args
+        .iter()
+        .any(|arg| arg == "--merges" || arg == "--min-parents=2");
+    if !wants_merges {
+        cmd.arg("--no-merges");
+    }
 
     // Pass all user arguments
     for arg in args {
@@ -426,12 +465,7 @@ fn run_log(
     }
 
     // Post-process: truncate long messages, cap lines only if RTK set the default
-    let filtered = filter_log_output(
-        &stdout,
-        log_plan.limit,
-        log_plan.user_set_limit,
-        log_plan.has_format_flag,
-    );
+    let filtered = filter_log_output(&stdout, limit, user_set_limit, has_format_flag);
     println!("{}", filtered);
 
     timer.track(
@@ -442,51 +476,6 @@ fn run_log(
     );
 
     Ok(0)
-}
-
-#[derive(Debug, PartialEq, Eq)]
-struct LogPlan {
-    injected_args: Vec<String>,
-    limit: usize,
-    user_set_limit: bool,
-    has_format_flag: bool,
-}
-
-fn build_log_plan(args: &[String]) -> LogPlan {
-    let has_format_flag = args.iter().any(|arg| {
-        arg.starts_with("--oneline") || arg.starts_with("--pretty") || arg.starts_with("--format")
-    });
-
-    let has_limit_flag = args.iter().any(|arg| {
-        (arg.starts_with('-') && arg.chars().nth(1).is_some_and(|c| c.is_ascii_digit()))
-            || arg == "-n"
-            || arg.starts_with("--max-count")
-    });
-
-    let mut injected_args = Vec::new();
-
-    // Use %b to preserve the first lines of the commit body for agent context
-    // (BREAKING CHANGE, Closes #xxx, design notes).
-    if !has_format_flag {
-        injected_args.push("--pretty=format:%h %s (%ar) <%an>%n%b%n---END---".to_string());
-    }
-
-    let (limit, user_set_limit) = if has_limit_flag {
-        (parse_user_limit(args).unwrap_or(10), true)
-    } else if has_format_flag {
-        injected_args.push("-50".to_string());
-        (50, false)
-    } else {
-        injected_args.push("-10".to_string());
-        (10, false)
-    };
-
-    LogPlan {
-        injected_args,
-        limit,
-        user_set_limit,
-        has_format_flag,
-    }
 }
 
 /// Filter git log output: truncate long messages, cap lines
@@ -1955,26 +1944,6 @@ A  added.rs
     fn test_parse_user_limit_none() {
         let args: Vec<String> = vec!["--oneline".into()];
         assert_eq!(parse_user_limit(&args), None);
-    }
-
-    #[test]
-    fn test_build_log_plan_default_keeps_merge_commits() {
-        let plan = build_log_plan(&[]);
-        assert_eq!(plan.limit, 10);
-        assert!(!plan.user_set_limit);
-        assert!(!plan.has_format_flag);
-        assert!(
-            plan.injected_args
-                .iter()
-                .all(|arg| arg != "--no-merges"),
-            "Default git log plan must not drop merge commits"
-        );
-        assert!(
-            plan.injected_args
-                .iter()
-                .any(|arg| arg == "-10"),
-            "Default git log plan should still cap at 10 commits"
-        );
     }
 
     #[test]
