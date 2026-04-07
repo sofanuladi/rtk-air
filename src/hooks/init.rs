@@ -306,8 +306,9 @@ fn prepare_hook_paths() -> Result<(PathBuf, PathBuf)> {
     Ok((hook_dir, hook_path))
 }
 
-/// Write hook file if missing or outdated, return true if changed
-#[cfg(unix)]
+/// Write hook file if missing or outdated, return true if changed.
+/// On Windows, this still writes the bash script, as Claude Code
+/// on Windows often runs in a bash-like environment or uses bash for tools.
 fn ensure_hook_installed(hook_path: &Path, verbose: u8) -> Result<bool> {
     let changed = if hook_path.exists() {
         let existing = fs::read_to_string(hook_path)
@@ -335,10 +336,13 @@ fn ensure_hook_installed(hook_path: &Path, verbose: u8) -> Result<bool> {
         true
     };
 
-    // Set executable permissions
-    use std::os::unix::fs::PermissionsExt;
-    fs::set_permissions(hook_path, fs::Permissions::from_mode(0o755))
-        .with_context(|| format!("Failed to set hook permissions: {}", hook_path.display()))?;
+    #[cfg(unix)]
+    {
+        // Set executable permissions on Unix
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(hook_path, fs::Permissions::from_mode(0o755))
+            .with_context(|| format!("Failed to set hook permissions: {}", hook_path.display()))?;
+    }
 
     // Store SHA-256 hash for runtime integrity verification.
     // Always store (idempotent) to ensure baseline exists even for
@@ -350,6 +354,50 @@ fn ensure_hook_installed(hook_path: &Path, verbose: u8) -> Result<bool> {
     }
 
     Ok(changed)
+}
+
+#[cfg(windows)]
+fn validate_windows_hook_runtime() -> Result<()> {
+    if !crate::core::utils::tool_exists("bash") {
+        anyhow::bail!(
+            "Windows hook mode requires bash on PATH. Install Git Bash/WSL or use `rtk init --claude-md`."
+        );
+    }
+
+    Ok(())
+}
+
+#[cfg(windows)]
+fn format_windows_hook_command(hook_path: &Path) -> Result<String> {
+    let hook_command = hook_path.to_string_lossy().replace('\\', "/");
+
+    if hook_command
+        .chars()
+        .any(|ch| matches!(ch, '\n' | '\r' | '$' | '`'))
+    {
+        anyhow::bail!(
+            "Hook path cannot be safely escaped for bash: {}",
+            hook_command
+        );
+    }
+
+    Ok(format!("bash \"{}\"", hook_command))
+}
+
+fn build_hook_command(hook_path: &Path) -> Result<String> {
+    #[cfg(windows)]
+    {
+        validate_windows_hook_runtime()?;
+        format_windows_hook_command(hook_path)
+    }
+
+    #[cfg(not(windows))]
+    {
+        hook_path
+            .to_str()
+            .context("Hook path contains invalid UTF-8")
+            .map(|path| path.to_string())
+    }
 }
 
 /// Idempotent file write: create or update if content differs
@@ -437,13 +485,16 @@ fn prompt_user_consent(settings_path: &Path) -> Result<bool> {
 }
 
 /// Print manual instructions for settings.json patching
-fn print_manual_instructions(hook_path: &Path, include_opencode: bool) {
+fn print_manual_instructions(hook_command: &str, include_opencode: bool) {
+    let serialized_hook_command =
+        serde_json::to_string(hook_command).expect("manual hook command should serialize");
+
     println!("\n  MANUAL STEP: Add this to ~/.claude/settings.json:");
     println!("  {{");
     println!("    \"hooks\": {{ \"PreToolUse\": [{{");
     println!("      \"matcher\": \"Bash\",");
     println!("      \"hooks\": [{{ \"type\": \"command\",");
-    println!("        \"command\": \"{}\"", hook_path.display());
+    println!("        \"command\": {}", serialized_hook_command);
     println!("      }}]");
     println!("    }}]}}");
     println!("  }}");
@@ -702,9 +753,7 @@ fn patch_settings_json(
 ) -> Result<PatchResult> {
     let claude_dir = resolve_claude_dir()?;
     let settings_path = claude_dir.join(SETTINGS_JSON);
-    let hook_command = hook_path
-        .to_str()
-        .context("Hook path contains invalid UTF-8")?;
+    let hook_command = build_hook_command(hook_path)?;
 
     // Read or create settings.json
     let mut root = if settings_path.exists() {
@@ -722,7 +771,7 @@ fn patch_settings_json(
     };
 
     // Check idempotency
-    if hook_already_present(&root, hook_command) {
+    if hook_already_present(&root, &hook_command) {
         if verbose > 0 {
             eprintln!("settings.json: hook already present");
         }
@@ -732,12 +781,12 @@ fn patch_settings_json(
     // Handle mode
     match mode {
         PatchMode::Skip => {
-            print_manual_instructions(hook_path, include_opencode);
+            print_manual_instructions(&hook_command, include_opencode);
             return Ok(PatchResult::Skipped);
         }
         PatchMode::Ask => {
             if !prompt_user_consent(&settings_path)? {
-                print_manual_instructions(hook_path, include_opencode);
+                print_manual_instructions(&hook_command, include_opencode);
                 return Ok(PatchResult::Declined);
             }
         }
@@ -747,7 +796,7 @@ fn patch_settings_json(
     }
 
     // Deep-merge hook
-    insert_hook_entry(&mut root, hook_command);
+    insert_hook_entry(&mut root, &hook_command);
 
     // Backup original
     if settings_path.exists() {
@@ -870,20 +919,6 @@ fn hook_already_present(root: &serde_json::Value, hook_command: &str) -> bool {
 }
 
 /// Default mode: hook + slim RTK.md + @RTK.md reference
-#[cfg(not(unix))]
-fn run_default_mode(
-    _global: bool,
-    _patch_mode: PatchMode,
-    _verbose: u8,
-    _install_opencode: bool,
-) -> Result<()> {
-    eprintln!("[warn] Hook-based mode requires Unix (macOS/Linux).");
-    eprintln!("    Windows: use --claude-md mode for full injection.");
-    eprintln!("    Falling back to --claude-md mode.");
-    run_claude_md_mode(_global, _verbose, _install_opencode)
-}
-
-#[cfg(unix)]
 fn run_default_mode(
     global: bool,
     patch_mode: PatchMode,
@@ -895,6 +930,12 @@ fn run_default_mode(
         run_claude_md_mode(false, verbose, install_opencode)?;
         generate_project_filters_template(verbose)?;
         return Ok(());
+    }
+
+    #[cfg(windows)]
+    {
+        validate_windows_hook_runtime()?;
+        eprintln!("[info] Windows hook mode uses bash from PATH.");
     }
 
     let claude_dir = resolve_claude_dir()?;
@@ -938,7 +979,7 @@ fn run_default_mode(
         println!("              replaced with @RTK.md (10 lines)");
     }
 
-    // 5. Patch settings.json
+    // 5. Patch settings.json (use bash explicitly on Windows)
     let patch_result = patch_settings_json(&hook_path, patch_mode, verbose, install_opencode)?;
 
     // Report result
@@ -1017,17 +1058,6 @@ fn generate_global_filters_template(verbose: u8) -> Result<()> {
 }
 
 /// Hook-only mode: just the hook, no RTK.md
-#[cfg(not(unix))]
-fn run_hook_only_mode(
-    _global: bool,
-    _patch_mode: PatchMode,
-    _verbose: u8,
-    _install_opencode: bool,
-) -> Result<()> {
-    anyhow::bail!("Hook install requires Unix (macOS/Linux). Use WSL or --claude-md mode.")
-}
-
-#[cfg(unix)]
 fn run_hook_only_mode(
     global: bool,
     patch_mode: PatchMode,
@@ -1038,6 +1068,12 @@ fn run_hook_only_mode(
         eprintln!("[warn] Warning: --hook-only only makes sense with --global");
         eprintln!("    For local projects, use default mode or --claude-md");
         return Ok(());
+    }
+
+    #[cfg(windows)]
+    {
+        validate_windows_hook_runtime()?;
+        eprintln!("[info] Windows hook mode uses bash from PATH.");
     }
 
     // Prepare and install hook
@@ -1844,9 +1880,9 @@ fn show_claude_config() -> Result<()> {
             let is_executable = perms.mode() & 0o111 != 0;
 
             let hook_content = fs::read_to_string(&hook_path)?;
-            let has_guards =
-                hook_content.contains("command -v rtk") && hook_content.contains("command -v jq");
-            let is_thin_delegator = hook_content.contains("rtk rewrite");
+            let has_guards = hook_content.contains("command -v rtk");
+            let is_thin_delegator = hook_content.contains("rtk hook claude-code")
+                || hook_content.contains("rtk rewrite");
             let hook_version = super::hook_check::parse_hook_version(&hook_content);
 
             if !is_executable {
@@ -2449,14 +2485,17 @@ mod tests {
     #[test]
     fn test_hook_has_guards() {
         assert!(REWRITE_HOOK.contains("command -v rtk"));
-        assert!(REWRITE_HOOK.contains("command -v jq"));
-        // Guards (rtk/jq availability checks) must appear before the actual delegation call.
-        // The thin delegating hook no longer uses set -euo pipefail.
-        let jq_pos = REWRITE_HOOK.find("command -v jq").unwrap();
-        let rtk_delegate_pos = REWRITE_HOOK.find("rtk rewrite \"$CMD\"").unwrap();
+        // jq is no longer required — all JSON handling is in `rtk hook claude-code`.
         assert!(
-            jq_pos < rtk_delegate_pos,
-            "Guards must appear before rtk rewrite delegation"
+            !REWRITE_HOOK.contains("command -v jq"),
+            "Hook should not require jq"
+        );
+        // Guard must appear before the delegation call.
+        let rtk_guard_pos = REWRITE_HOOK.find("command -v rtk").unwrap();
+        let rtk_delegate_pos = REWRITE_HOOK.find("exec rtk hook claude-code").unwrap();
+        assert!(
+            rtk_guard_pos < rtk_delegate_pos,
+            "Guard must appear before rtk hook delegation"
         );
     }
 
@@ -2733,6 +2772,29 @@ More notes
         assert!(content.contains("<!-- rtk-instructions"));
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn test_format_windows_hook_command_wraps_bash() {
+        let hook_path = PathBuf::from(r"C:\Users\test user\.claude\hooks\rtk-rewrite.sh");
+
+        let command = format_windows_hook_command(&hook_path).expect("windows hook command");
+
+        assert_eq!(
+            command,
+            r#"bash "C:/Users/test user/.claude/hooks/rtk-rewrite.sh""#
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn test_format_windows_hook_command_rejects_unsafe_chars() {
+        let hook_path = PathBuf::from(r"C:\Users\te`st\.claude\hooks\rtk-rewrite.sh");
+
+        let err = format_windows_hook_command(&hook_path).expect_err("unsafe path should fail");
+
+        assert!(err.to_string().contains("cannot be safely escaped"));
+    }
+
     // Tests for hook_already_present()
     #[test]
     fn test_hook_already_present_exact_match() {
@@ -2768,6 +2830,24 @@ More notes
 
         let hook_command = "~/.claude/hooks/rtk-rewrite.sh";
         // Should match on rtk-rewrite.sh substring
+        assert!(hook_already_present(&json_content, hook_command));
+    }
+
+    #[test]
+    fn test_hook_already_present_legacy_path_matches_windows_wrapper() {
+        let json_content = serde_json::json!({
+            "hooks": {
+                "PreToolUse": [{
+                    "matcher": "Bash",
+                    "hooks": [{
+                        "type": "command",
+                        "command": "/Users/test/.claude/hooks/rtk-rewrite.sh"
+                    }]
+                }]
+            }
+        });
+
+        let hook_command = r#"bash "C:/Users/test/.claude/hooks/rtk-rewrite.sh""#;
         assert!(hook_already_present(&json_content, hook_command));
     }
 
@@ -2971,6 +3051,40 @@ More notes
 
         let removed = remove_hook_from_json(&mut json_content);
         assert!(!removed);
+    }
+
+    #[test]
+    fn test_remove_hook_from_json_windows_bash_command() {
+        let mut json_content = serde_json::json!({
+            "hooks": {
+                "PreToolUse": [
+                    {
+                        "matcher": "Bash",
+                        "hooks": [{
+                            "type": "command",
+                            "command": "/some/other/hook.sh"
+                        }]
+                    },
+                    {
+                        "matcher": "Bash",
+                        "hooks": [{
+                            "type": "command",
+                            "command": "bash \"C:/Users/test/.claude/hooks/rtk-rewrite.sh\""
+                        }]
+                    }
+                ]
+            }
+        });
+
+        let removed = remove_hook_from_json(&mut json_content);
+        assert!(removed);
+
+        let pre_tool_use = json_content["hooks"]["PreToolUse"].as_array().unwrap();
+        assert_eq!(pre_tool_use.len(), 1);
+        assert_eq!(
+            pre_tool_use[0]["hooks"][0]["command"],
+            "/some/other/hook.sh"
+        );
     }
 
     // ─── Cursor hooks.json tests ───
