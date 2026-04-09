@@ -155,12 +155,27 @@ fn handle_copilot_cli(cmd: &str) -> Result<()> {
     Ok(())
 }
 
-// ── Gemini hook ───────────────────────────────────────────────
+// ── Gemini / Tabnine hook (shared Gemini CLI wire format) ─────
 
 /// Run the Gemini CLI BeforeTool hook.
 /// Reads JSON from stdin, rewrites shell commands to rtk equivalents,
 /// outputs JSON to stdout in Gemini CLI format.
 pub fn run_gemini() -> Result<()> {
+    run_gemini_format_hook()
+}
+
+/// Run the Tabnine CLI BeforeTool hook.
+///
+/// Tabnine CLI is a fork of Gemini CLI and uses the identical hook wire format
+/// (stdin `tool_name` + `tool_input.command`, stdout `decision`/`hookSpecificOutput`).
+/// This function exists as a dedicated entry point so logs and future divergence
+/// stay clean.
+pub fn run_tabnine() -> Result<()> {
+    run_gemini_format_hook()
+}
+
+/// Shared implementation for Gemini-format BeforeTool hooks.
+fn run_gemini_format_hook() -> Result<()> {
     let mut input = String::new();
     io::stdin()
         .read_to_string(&mut input)
@@ -185,7 +200,7 @@ pub fn run_gemini() -> Result<()> {
         return Ok(());
     }
 
-    // Check deny rules — Gemini CLI only supports allow/deny (no ask mode).
+    // Check deny rules — Gemini/Tabnine CLI only support allow/deny (no ask mode).
     if check_command(cmd) == PermissionVerdict::Deny {
         println!(r#"{{"decision":"deny","reason":"Blocked by RTK permission rule"}}"#);
         return Ok(());
@@ -353,5 +368,36 @@ mod tests {
             rewrite_command("RUST_LOG=debug cargo test", &[]),
             Some("RUST_LOG=debug rtk cargo test".into())
         );
+    }
+
+    // --- Tabnine parity (Tabnine CLI is a fork of Gemini CLI, same wire format) ---
+
+    #[test]
+    fn test_tabnine_hook_uses_same_rewriter() {
+        // Tabnine shares the Gemini rewriter; verify the contract is identical.
+        assert_eq!(
+            rewrite_command("git status", &[]),
+            Some("rtk git status".into())
+        );
+        assert_eq!(
+            rewrite_command("cargo test", &[]),
+            Some("rtk cargo test".into())
+        );
+        // Already rtk → returned as-is (idempotent)
+        assert_eq!(
+            rewrite_command("rtk git status", &[]),
+            Some("rtk git status".into())
+        );
+        // Heredoc → no rewrite
+        assert_eq!(rewrite_command("cat <<EOF", &[]), None);
+    }
+
+    #[test]
+    fn test_tabnine_and_gemini_share_format_handler() {
+        // Both entry points must exist and be callable. The shared handler is
+        // an implementation detail, but the public API must not diverge.
+        // Compile-time check: both functions have the same signature.
+        let _: fn() -> Result<()> = super::run_gemini;
+        let _: fn() -> Result<()> = super::run_tabnine;
     }
 }
