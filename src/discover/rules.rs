@@ -53,7 +53,8 @@ pub const RULES: &[RtkRule] = &[
         subcmd_status: &[],
     },
     RtkRule {
-        pattern: r"^npm\s+(run|exec)",
+        // Covers all subcommands handled by npm_cmd.rs — run, exec, install, list, audit, etc. (#1148)
+        pattern: r"^npm\s+(run|exec|install|i|ci|uninstall|remove|rm|update|up|list|ls|outdated|audit|test|rebuild|prune|fund|search|view|info|show|publish|pack)",
         rtk_cmd: "rtk npm",
         rewrite_prefixes: &["npm"],
         category: "PackageManager",
