@@ -53,7 +53,9 @@ pub const RULES: &[RtkRule] = &[
         subcmd_status: &[],
     },
     RtkRule {
-        pattern: r"^npm\s+(run|exec)",
+        // Covers all subcommands handled by npm_cmd.rs — run, exec, install, list, audit, etc. (#1148)
+        // (\s|$) prevents prefix collisions: "npm i" must not match "npm init" or "npm invoke"
+        pattern: r"^npm\s+(run|exec|install|i|ci|uninstall|remove|rm|update|up|list|ls|outdated|init|create|audit|test|rebuild|prune|fund|search|view|info|show|publish|pack|link|explain|why|config|cache|dedupe|doctor|help|version|prefix|root)(\s|$)",
         rtk_cmd: "rtk npm",
         rewrite_prefixes: &["npm"],
         category: "PackageManager",
