@@ -326,6 +326,40 @@ pub const RULES: &[RtkRule] = &[
         subcmd_savings: &[],
         subcmd_status: &[],
     },
+    // C/C++ compilers
+    RtkRule {
+        rtk_cmd: "rtk gcc",
+        rewrite_prefixes: &["gcc"],
+        category: "Build",
+        savings_pct: 70.0,
+        subcmd_savings: &[],
+        subcmd_status: &[],
+    },
+    RtkRule {
+        rtk_cmd: "rtk g++",
+        rewrite_prefixes: &["g++"],
+        category: "Build",
+        savings_pct: 70.0,
+        subcmd_savings: &[],
+        subcmd_status: &[],
+    },
+    RtkRule {
+        rtk_cmd: "rtk clang",
+        rewrite_prefixes: &["clang"],
+        category: "Build",
+        savings_pct: 70.0,
+        subcmd_savings: &[],
+        subcmd_status: &[],
+    },
+    RtkRule {
+        rtk_cmd: "rtk clang++",
+        rewrite_prefixes: &["clang++"],
+        category: "Build",
+        savings_pct: 70.0,
+        subcmd_savings: &[],
+        subcmd_status: &[],
+    },
+    // AWS CLI
     RtkRule {
         pattern: r"^aws\s+",
         rtk_cmd: "rtk aws",
