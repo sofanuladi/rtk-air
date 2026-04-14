@@ -1,0 +1,26 @@
+name: PR Title Check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize]
+    branches: [master, develop]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  check-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR title format
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! echo "$PR_TITLE" | grep -qE '^(feat|fix|chore)(\(.+\))?: .+'; then
+            echo "::error::PR title must match: feat|fix|chore[(scope)]: description"
+            echo "Examples:"
+            echo "  feat(filter): add pyright support"
+            echo "  fix(git): log filter drops merge commits"
+            echo "  chore(proxy): remove deprecated flags"
+            exit 1
+          fi
