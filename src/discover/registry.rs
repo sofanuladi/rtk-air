@@ -63,9 +63,11 @@ lazy_static! {
     static ref GIT_GLOBAL_OPT: Regex =
         Regex::new(r"^(?:(?:-C\s+\S+|-c\s+\S+|--git-dir(?:=\S+|\s+\S+)|--work-tree(?:=\S+|\s+\S+)|--no-pager|--no-optional-locks|--bare|--literal-pathspecs)\s+)+").unwrap();
     static ref HEAD_N: Regex = Regex::new(r"^head\s+-(\d+)\s+(.+)$").unwrap();
+    static ref HEAD_N_FLAG: Regex = Regex::new(r"^head\s+-n\s*(\d+)\s+(.+)$").unwrap();
     static ref HEAD_LINES: Regex = Regex::new(r"^head\s+--lines=(\d+)\s+(.+)$").unwrap();
+    static ref HEAD_LINES_SPACE: Regex = Regex::new(r"^head\s+--lines\s+(\d+)\s+(.+)$").unwrap();
     static ref TAIL_N: Regex = Regex::new(r"^tail\s+-(\d+)\s+(.+)$").unwrap();
-    static ref TAIL_N_SPACE: Regex = Regex::new(r"^tail\s+-n\s+(\d+)\s+(.+)$").unwrap();
+    static ref TAIL_N_FLAG: Regex = Regex::new(r"^tail\s+-n\s*(\d+)\s+(.+)$").unwrap();
     static ref TAIL_LINES_EQ: Regex = Regex::new(r"^tail\s+--lines=(\d+)\s+(.+)$").unwrap();
     static ref TAIL_LINES_SPACE: Regex = Regex::new(r"^tail\s+--lines\s+(\d+)\s+(.+)$").unwrap();
 }
@@ -566,7 +568,7 @@ fn rewrite_compound(cmd: &str, excluded: &[String]) -> Option<String> {
 }
 
 fn rewrite_line_range(cmd: &str) -> Option<String> {
-    for re in [&*HEAD_N, &*HEAD_LINES] {
+    for re in [&*HEAD_N, &*HEAD_N_FLAG, &*HEAD_LINES, &*HEAD_LINES_SPACE] {
         if let Some(caps) = re.captures(cmd) {
             let n = caps.get(1)?.as_str();
             let file = caps.get(2)?.as_str();
@@ -576,12 +578,7 @@ fn rewrite_line_range(cmd: &str) -> Option<String> {
     if cmd.starts_with("head -") {
         return None;
     }
-    for re in [
-        &*TAIL_N,
-        &*TAIL_N_SPACE,
-        &*TAIL_LINES_EQ,
-        &*TAIL_LINES_SPACE,
-    ] {
+    for re in [&*TAIL_N, &*TAIL_N_FLAG, &*TAIL_LINES_EQ, &*TAIL_LINES_SPACE] {
         if let Some(caps) = re.captures(cmd) {
             let n = caps.get(1)?.as_str();
             let file = caps.get(2)?.as_str();
@@ -1645,6 +1642,44 @@ mod tests {
     #[test]
     fn test_rewrite_tail_plain_file_skipped() {
         assert_eq!(rewrite_command("tail src/main.rs", &[]), None);
+    }
+
+    // --- Issue #1108: tail/head -n<N> (no space) rewrite ---
+
+    #[test]
+    fn test_rewrite_tail_n_joined_flag() {
+        // tail -n20 file → rtk read file --tail-lines 20 (#1108)
+        assert_eq!(
+            rewrite_command("tail -n20 src/main.rs", &[]),
+            Some("rtk read src/main.rs --tail-lines 20".into())
+        );
+    }
+
+    #[test]
+    fn test_rewrite_head_n_space_flag() {
+        // head -n 20 file → rtk read file --max-lines 20 (#1108)
+        assert_eq!(
+            rewrite_command("head -n 20 src/main.rs", &[]),
+            Some("rtk read src/main.rs --max-lines 20".into())
+        );
+    }
+
+    #[test]
+    fn test_rewrite_head_n_joined_flag() {
+        // head -n20 file → rtk read file --max-lines 20 (#1108)
+        assert_eq!(
+            rewrite_command("head -n20 src/main.rs", &[]),
+            Some("rtk read src/main.rs --max-lines 20".into())
+        );
+    }
+
+    #[test]
+    fn test_rewrite_head_lines_space_flag() {
+        // head --lines 50 file → rtk read file --max-lines 50 (#1108)
+        assert_eq!(
+            rewrite_command("head --lines 50 src/lib.rs", &[]),
+            Some("rtk read src/lib.rs --max-lines 50".into())
+        );
     }
 
     // --- New registry entries ---
