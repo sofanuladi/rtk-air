@@ -36,6 +36,8 @@ pub enum AgentTarget {
     Claude,
     /// Cursor Agent (editor and CLI)
     Cursor,
+    /// AWS Kiro CLI
+    Kiro,
     /// Windsurf IDE (Cascade)
     Windsurf,
     /// Cline / Roo Code (VS Code)
@@ -1681,10 +1683,12 @@ fn run_cli() -> Result<i32> {
             copilot,
         } => {
             if show {
-                hooks::init::show_config(codex)?;
+                let kiro = agent == Some(AgentTarget::Kiro);
+                hooks::init::show_config(codex, kiro)?;
             } else if uninstall {
                 let cursor = agent == Some(AgentTarget::Cursor);
-                hooks::init::uninstall(global, gemini, codex, cursor, cli.verbose)?;
+                let kiro = agent == Some(AgentTarget::Kiro);
+                hooks::init::uninstall(global, gemini, codex, cursor, kiro, cli.verbose)?;
             } else if gemini {
                 let patch_mode = if auto_patch {
                     hooks::init::PatchMode::Auto
@@ -1712,6 +1716,7 @@ fn run_cli() -> Result<i32> {
                 let install_opencode = opencode;
                 let install_claude = !opencode;
                 let install_cursor = agent == Some(AgentTarget::Cursor);
+                let install_kiro = agent == Some(AgentTarget::Kiro);
                 let install_windsurf = agent == Some(AgentTarget::Windsurf);
                 let install_cline = agent == Some(AgentTarget::Cline);
 
@@ -1727,6 +1732,7 @@ fn run_cli() -> Result<i32> {
                     install_claude,
                     install_opencode,
                     install_cursor,
+                    install_kiro,
                     install_windsurf,
                     install_cline,
                     claude_md,

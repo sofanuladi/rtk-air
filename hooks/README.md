@@ -4,7 +4,7 @@
 
 **Deployed hook artifacts** — the actual files installed on user machines by `rtk init`. These are shell scripts, TypeScript plugins, and rules files that run outside the Rust binary. They are **thin delegates**: parse agent-specific JSON, call `rtk rewrite` as a subprocess, format agent-specific response. Zero filtering logic lives here.
 
-Owns: per-agent hook scripts and configuration files for 7 supported agents (Claude Code, Copilot, Cursor, Cline, Windsurf, Codex, OpenCode).
+Owns: per-agent hook scripts and configuration files for supported RTK integrations, including Claude Code, GitHub Copilot, Cursor, Gemini CLI, Cline, Windsurf, Codex, Kiro, Kilo Code, Google Antigravity, and OpenCode.
 
 Does **not** own: hook installation/uninstallation (that's `src/hooks/init.rs`), the rewrite pattern registry (that's `discover/registry`), or integrity verification (that's `src/hooks/integrity.rs`).
 
@@ -39,6 +39,9 @@ Each agent subdirectory has its own README with hook-specific details:
 - **[`cline/`](cline/README.md)** — Rules file (prompt-level), `.clinerules` project-local installation
 - **[`windsurf/`](windsurf/README.md)** — Rules file (prompt-level), `.windsurfrules` workspace-scoped
 - **[`codex/`](codex/README.md)** — Awareness document, `AGENTS.md` integration, `$CODEX_HOME` or `~/.codex/` location
+- **[`kiro/`](kiro/README.md)** — Steering file, `.kiro/steering/rtk.md`, workspace or global install
+- **[`kilocode/`](kilocode/README.md)** — Rules file (prompt-level), `.kilocode/rules/rtk-rules.md` project-local installation
+- **[`antigravity/`](antigravity/README.md)** — Rules file (prompt-level), `.agents/rules/antigravity-rtk-rules.md` project-local installation
 - **[`opencode/`](opencode/README.md)** — TypeScript plugin, `zx` library, `tool.execute.before` event, in-place mutation
 
 ## Supported Agents
@@ -53,6 +56,9 @@ Each agent subdirectory has its own README with hook-specific details:
 | Cline / Roo Code | Custom instructions (rules file) | Prompt-level guidance | N/A |
 | Windsurf | Custom instructions (rules file) | Prompt-level guidance | N/A |
 | Codex CLI | AGENTS.md / instructions | Prompt-level guidance | N/A |
+| Kiro CLI | Steering file (`.kiro/steering/rtk.md`) | Prompt-level guidance | N/A |
+| Kilo Code | Rules file (`.kilocode/rules/rtk-rules.md`) | Prompt-level guidance | N/A |
+| Google Antigravity | Rules file (`.agents/rules/antigravity-rtk-rules.md`) | Prompt-level guidance | N/A |
 | OpenCode | TypeScript plugin (`tool.execute.before`) | In-place mutation | Yes |
 
 ## JSON Formats by Agent
@@ -218,7 +224,7 @@ New integrations must follow the [Exit Code Contract](#exit-code-contract) and [
 |------|-----------|-------------|----------|
 | **Full hook** | Shell script or Rust binary, intercepts commands via agent's hook API | High — must track agent API changes | Claude Code, Cursor, Copilot, Gemini |
 | **Plugin** | TypeScript/JS plugin in agent's plugin system | Medium — agent manages loading | OpenCode |
-| **Rules file** | Prompt-level instructions the agent reads | Low — no code to break | Cline, Windsurf, Codex |
+| **Rules / steering file** | Prompt-level instructions the agent reads | Low — no code to break | Cline, Windsurf, Codex, Kiro, Kilo Code, Google Antigravity |
 
 ### Eligibility
 
@@ -232,4 +238,3 @@ RTK supports AI coding assistants that developers actually use day-to-day. To ad
 ### Maintenance
 
 If an agent's API changes and the hook breaks, the integration should be updated promptly. If the agent becomes unmaintained or the hook can't be fixed, the integration may be deprecated with a release note.
-
