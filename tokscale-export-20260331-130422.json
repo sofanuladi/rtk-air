@@ -1,0 +1,2728 @@
+{
+  "agents": [
+    {
+      "agent": "Sisyphus",
+      "clients": "opencode",
+      "cost": 3680.7854847899966,
+      "messageCount": 46041,
+      "tokens": {
+        "cacheRead": 3655288529,
+        "cacheWrite": 31110540,
+        "input": 837741255,
+        "output": 16206249,
+        "total": 4542947884
+      }
+    },
+    {
+      "agent": "Sisyphus-Junior",
+      "clients": "opencode",
+      "cost": 597.5524948499994,
+      "messageCount": 7284,
+      "tokens": {
+        "cacheRead": 200998340,
+        "cacheWrite": 0,
+        "input": 117096187,
+        "output": 2094574,
+        "total": 320464168
+      }
+    },
+    {
+      "agent": "compaction",
+      "clients": "opencode",
+      "cost": 286.1458731000001,
+      "messageCount": 619,
+      "tokens": {
+        "cacheRead": 134636,
+        "cacheWrite": 9134652,
+        "input": 53687826,
+        "output": 1307139,
+        "total": 64309598
+      }
+    },
+    {
+      "agent": "explore",
+      "clients": "opencode",
+      "cost": 191.22909362000112,
+      "messageCount": 10085,
+      "tokens": {
+        "cacheRead": 535280155,
+        "cacheWrite": 606732,
+        "input": 194642107,
+        "output": 3197397,
+        "total": 736344371
+      }
+    },
+    {
+      "agent": "Hephaestus",
+      "clients": "opencode",
+      "cost": 169.33947499999994,
+      "messageCount": 2232,
+      "tokens": {
+        "cacheRead": 352364366,
+        "cacheWrite": 0,
+        "input": 29284465,
+        "output": 997392,
+        "total": 382912433
+      }
+    },
+    {
+      "agent": "oracle",
+      "clients": "opencode",
+      "cost": 123.49106659999995,
+      "messageCount": 1037,
+      "tokens": {
+        "cacheRead": 35651439,
+        "cacheWrite": 0,
+        "input": 17975764,
+        "output": 1975115,
+        "total": 57083915
+      }
+    },
+    {
+      "agent": "Atlas",
+      "clients": "opencode",
+      "cost": 116.93626154999974,
+      "messageCount": 1729,
+      "tokens": {
+        "cacheRead": 167122296,
+        "cacheWrite": 0,
+        "input": 21060280,
+        "output": 683563,
+        "total": 188867898
+      }
+    },
+    {
+      "agent": "Prometheus",
+      "clients": "opencode",
+      "cost": 91.33955725999999,
+      "messageCount": 1321,
+      "tokens": {
+        "cacheRead": 134927016,
+        "cacheWrite": 0,
+        "input": 15649438,
+        "output": 875133,
+        "total": 151498463
+      }
+    },
+    {
+      "agent": "build",
+      "clients": "opencode",
+      "cost": 72.26953995000004,
+      "messageCount": 939,
+      "tokens": {
+        "cacheRead": 51419867,
+        "cacheWrite": 0,
+        "input": 14195085,
+        "output": 256633,
+        "total": 65888120
+      }
+    },
+    {
+      "agent": "librarian",
+      "clients": "opencode",
+      "cost": 64.48855243000007,
+      "messageCount": 1281,
+      "tokens": {
+        "cacheRead": 52693166,
+        "cacheWrite": 3770932,
+        "input": 24793528,
+        "output": 873965,
+        "total": 82241660
+      }
+    },
+    {
+      "agent": "Planner-Sisyphus",
+      "clients": "opencode",
+      "cost": 40.616504439999936,
+      "messageCount": 350,
+      "tokens": {
+        "cacheRead": 12603834,
+        "cacheWrite": 1157682,
+        "input": 13815288,
+        "output": 264507,
+        "total": 27853468
+      }
+    },
+    {
+      "agent": "frontend-ui-ux-engineer",
+      "clients": "opencode",
+      "cost": 31.90166000000001,
+      "messageCount": 471,
+      "tokens": {
+        "cacheRead": 23074535,
+        "cacheWrite": 0,
+        "input": 11766754,
+        "output": 433123,
+        "total": 35538635
+      }
+    },
+    {
+      "agent": "headless",
+      "clients": "codex",
+      "cost": 27.777489699999986,
+      "messageCount": 656,
+      "tokens": {
+        "cacheRead": 35277696,
+        "cacheWrite": 0,
+        "input": 6092181,
+        "output": 362853,
+        "total": 41913658
+      }
+    },
+    {
+      "agent": "Metis",
+      "clients": "opencode",
+      "cost": 26.433484999999994,
+      "messageCount": 133,
+      "tokens": {
+        "cacheRead": 6382880,
+        "cacheWrite": 0,
+        "input": 3952539,
+        "output": 139174,
+        "total": 10474593
+      }
+    },
+    {
+      "agent": "plan",
+      "clients": "opencode",
+      "cost": 24.893501230000027,
+      "messageCount": 276,
+      "tokens": {
+        "cacheRead": 12386709,
+        "cacheWrite": 0,
+        "input": 5963342,
+        "output": 274939,
+        "total": 18629818
+      }
+    },
+    {
+      "agent": "Momus",
+      "clients": "opencode",
+      "cost": 8.068330750000001,
+      "messageCount": 170,
+      "tokens": {
+        "cacheRead": 13215104,
+        "cacheWrite": 0,
+        "input": 985671,
+        "output": 96847,
+        "total": 14370565
+      }
+    },
+    {
+      "agent": "accomplish",
+      "clients": "opencode",
+      "cost": 7.310215800000005,
+      "messageCount": 394,
+      "tokens": {
+        "cacheRead": 37006848,
+        "cacheWrite": 0,
+        "input": 5414955,
+        "output": 94634,
+        "total": 42541989
+      }
+    },
+    {
+      "agent": "document-writer",
+      "clients": "opencode",
+      "cost": 5.680758549999997,
+      "messageCount": 194,
+      "tokens": {
+        "cacheRead": 23075281,
+        "cacheWrite": 0,
+        "input": 8387269,
+        "output": 106403,
+        "total": 31573670
+      }
+    },
+    {
+      "agent": "implementation-lead",
+      "clients": "opencode",
+      "cost": 3.976107219999999,
+      "messageCount": 118,
+      "tokens": {
+        "cacheRead": 3959452,
+        "cacheWrite": 0,
+        "input": 5461600,
+        "output": 102922,
+        "total": 9541546
+      }
+    },
+    {
+      "agent": "general",
+      "clients": "opencode",
+      "cost": 3.88957573,
+      "messageCount": 133,
+      "tokens": {
+        "cacheRead": 3838920,
+        "cacheWrite": 0,
+        "input": 4046722,
+        "output": 63618,
+        "total": 7961226
+      }
+    },
+    {
+      "agent": "oh-my-claudecode:executor",
+      "clients": "opencode",
+      "cost": 2.27467465,
+      "messageCount": 97,
+      "tokens": {
+        "cacheRead": 3623898,
+        "cacheWrite": 0,
+        "input": 406724,
+        "output": 31413,
+        "total": 4062035
+      }
+    },
+    {
+      "agent": "executor",
+      "clients": "opencode",
+      "cost": 2.1371043999999997,
+      "messageCount": 70,
+      "tokens": {
+        "cacheRead": 1884434,
+        "cacheWrite": 0,
+        "input": 371533,
+        "output": 26966,
+        "total": 2295349
+      }
+    },
+    {
+      "agent": "planner",
+      "clients": "opencode",
+      "cost": 1.7822294500000004,
+      "messageCount": 16,
+      "tokens": {
+        "cacheRead": 542732,
+        "cacheWrite": 0,
+        "input": 364302,
+        "output": 18743,
+        "total": 925777
+      }
+    },
+    {
+      "agent": "stravinsky",
+      "clients": "opencode",
+      "cost": 1.6647678599999998,
+      "messageCount": 40,
+      "tokens": {
+        "cacheRead": 745646,
+        "cacheWrite": 0,
+        "input": 2509699,
+        "output": 30855,
+        "total": 3290312
+      }
+    },
+    {
+      "agent": "frontend-architect",
+      "clients": "opencode",
+      "cost": 1.344191,
+      "messageCount": 16,
+      "tokens": {
+        "cacheRead": 370542,
+        "cacheWrite": 0,
+        "input": 195459,
+        "output": 7265,
+        "total": 573266
+      }
+    },
+    {
+      "agent": "oh-my-claudecode:executor-high",
+      "clients": "opencode",
+      "cost": 1.0561433500000001,
+      "messageCount": 114,
+      "tokens": {
+        "cacheRead": 5386392,
+        "cacheWrite": 0,
+        "input": 925569,
+        "output": 51707,
+        "total": 6366420
+      }
+    },
+    {
+      "agent": "dewey",
+      "clients": "opencode",
+      "cost": 0.9406486000000001,
+      "messageCount": 37,
+      "tokens": {
+        "cacheRead": 506605,
+        "cacheWrite": 0,
+        "input": 1040347,
+        "output": 19658,
+        "total": 1571474
+      }
+    },
+    {
+      "agent": "oh-my-claudecode:planner",
+      "clients": "opencode",
+      "cost": 0.41718920000000004,
+      "messageCount": 3,
+      "tokens": {
+        "cacheRead": 23424,
+        "cacheWrite": 0,
+        "input": 128117,
+        "output": 3136,
+        "total": 155765
+      }
+    },
+    {
+      "agent": "explore-medium",
+      "clients": "opencode",
+      "cost": 0.40691769999999994,
+      "messageCount": 12,
+      "tokens": {
+        "cacheRead": 397184,
+        "cacheWrite": 0,
+        "input": 103198,
+        "output": 7681,
+        "total": 511583
+      }
+    },
+    {
+      "agent": "code-reviewer",
+      "clients": "opencode",
+      "cost": 0.37475475999999996,
+      "messageCount": 27,
+      "tokens": {
+        "cacheRead": 622176,
+        "cacheWrite": 0,
+        "input": 556693,
+        "output": 9177,
+        "total": 1190592
+      }
+    },
+    {
+      "agent": "oh-my-claudecode:explore",
+      "clients": "opencode",
+      "cost": 0.3337817999999999,
+      "messageCount": 18,
+      "tokens": {
+        "cacheRead": 596131,
+        "cacheWrite": 0,
+        "input": 186669,
+        "output": 4855,
+        "total": 789200
+      }
+    },
+    {
+      "agent": "delphi",
+      "clients": "opencode",
+      "cost": 0.17554809999999998,
+      "messageCount": 5,
+      "tokens": {
+        "cacheRead": 143872,
+        "cacheWrite": 0,
+        "input": 57302,
+        "output": 3002,
+        "total": 204752
+      }
+    },
+    {
+      "agent": "frontend",
+      "clients": "opencode",
+      "cost": 0.16809415,
+      "messageCount": 9,
+      "tokens": {
+        "cacheRead": 115968,
+        "cacheWrite": 0,
+        "input": 73593,
+        "output": 910,
+        "total": 190919
+      }
+    },
+    {
+      "agent": "oh-my-claudecode:qa-tester",
+      "clients": "opencode",
+      "cost": 0.161796,
+      "messageCount": 4,
+      "tokens": {
+        "cacheRead": 33679,
+        "cacheWrite": 0,
+        "input": 56994,
+        "output": 1198,
+        "total": 94657
+      }
+    },
+    {
+      "agent": "oh-my-claudecode:architect",
+      "clients": "opencode",
+      "cost": 0.11635435,
+      "messageCount": 6,
+      "tokens": {
+        "cacheRead": 62272,
+        "cacheWrite": 0,
+        "input": 129217,
+        "output": 2720,
+        "total": 194849
+      }
+    },
+    {
+      "agent": "multimodal-looker",
+      "clients": "opencode",
+      "cost": 0.0580477,
+      "messageCount": 14,
+      "tokens": {
+        "cacheRead": 24064,
+        "cacheWrite": 0,
+        "input": 59761,
+        "output": 6324,
+        "total": 92813
+      }
+    },
+    {
+      "agent": "architect",
+      "clients": "opencode",
+      "cost": 0.0535226,
+      "messageCount": 13,
+      "tokens": {
+        "cacheRead": 381942,
+        "cacheWrite": 0,
+        "input": 63097,
+        "output": 959,
+        "total": 445998
+      }
+    },
+    {
+      "agent": "executor-high",
+      "clients": "opencode",
+      "cost": 0.03224319999999999,
+      "messageCount": 7,
+      "tokens": {
+        "cacheRead": 162944,
+        "cacheWrite": 0,
+        "input": 39750,
+        "output": 1407,
+        "total": 204101
+      }
+    },
+    {
+      "agent": "oh-my-claudecode:executor-low",
+      "clients": "opencode",
+      "cost": 0.026015749999999997,
+      "messageCount": 4,
+      "tokens": {
+        "cacheRead": 33385,
+        "cacheWrite": 0,
+        "input": 43563,
+        "output": 855,
+        "total": 77803
+      }
+    }
+  ],
+  "daily": [
+    {
+      "cost": 115.61549765,
+      "date": "2026-03-31",
+      "tokens": {
+        "cacheRead": 256349050,
+        "cacheWrite": 6534083,
+        "input": 16766232,
+        "output": 839517,
+        "total": 280555239
+      }
+    },
+    {
+      "cost": 108.94212110000011,
+      "date": "2026-03-30",
+      "tokens": {
+        "cacheRead": 112345911,
+        "cacheWrite": 6250648,
+        "input": 16369841,
+        "output": 470600,
+        "total": 135459175
+      }
+    },
+    {
+      "cost": 52.806381099999925,
+      "date": "2026-03-29",
+      "tokens": {
+        "cacheRead": 58209878,
+        "cacheWrite": 4824490,
+        "input": 22294260,
+        "output": 351677,
+        "total": 85764439
+      }
+    },
+    {
+      "cost": 778.9463721000009,
+      "date": "2026-03-28",
+      "tokens": {
+        "cacheRead": 548890732,
+        "cacheWrite": 12861893,
+        "input": 109177126,
+        "output": 3264062,
+        "total": 674524692
+      }
+    },
+    {
+      "cost": 444.16853769999943,
+      "date": "2026-03-27",
+      "tokens": {
+        "cacheRead": 285159237,
+        "cacheWrite": 11290298,
+        "input": 59085239,
+        "output": 2091499,
+        "total": 357784856
+      }
+    },
+    {
+      "cost": 309.9555405500003,
+      "date": "2026-03-26",
+      "tokens": {
+        "cacheRead": 431479916,
+        "cacheWrite": 14310749,
+        "input": 18572440,
+        "output": 1644300,
+        "total": 466301873
+      }
+    },
+    {
+      "cost": 412.3410189774989,
+      "date": "2026-03-25",
+      "tokens": {
+        "cacheRead": 694021948,
+        "cacheWrite": 12412092,
+        "input": 43884650,
+        "output": 2195780,
+        "total": 753063480
+      }
+    },
+    {
+      "cost": 625.4684536499988,
+      "date": "2026-03-24",
+      "tokens": {
+        "cacheRead": 775147541,
+        "cacheWrite": 41926035,
+        "input": 21167202,
+        "output": 3218551,
+        "total": 841749147
+      }
+    },
+    {
+      "cost": 367.19788775000114,
+      "date": "2026-03-23",
+      "tokens": {
+        "cacheRead": 539833388,
+        "cacheWrite": 20498524,
+        "input": 17448554,
+        "output": 1562713,
+        "total": 579525483
+      }
+    },
+    {
+      "cost": 469.8146516799989,
+      "date": "2026-03-22",
+      "tokens": {
+        "cacheRead": 628592814,
+        "cacheWrite": 9678283,
+        "input": 70140042,
+        "output": 2420422,
+        "total": 711446266
+      }
+    },
+    {
+      "cost": 373.0009878500001,
+      "date": "2026-03-21",
+      "tokens": {
+        "cacheRead": 537713781,
+        "cacheWrite": 16341622,
+        "input": 21488227,
+        "output": 1807753,
+        "total": 577736387
+      }
+    },
+    {
+      "cost": 762.522896900002,
+      "date": "2026-03-20",
+      "tokens": {
+        "cacheRead": 1357194374,
+        "cacheWrite": 17522748,
+        "input": 102588035,
+        "output": 2650385,
+        "total": 1480899446
+      }
+    },
+    {
+      "cost": 458.4418974000001,
+      "date": "2026-03-19",
+      "tokens": {
+        "cacheRead": 492194218,
+        "cacheWrite": 36864318,
+        "input": 2536887,
+        "output": 1663353,
+        "total": 533263485
+      }
+    },
+    {
+      "cost": 323.3925003000001,
+      "date": "2026-03-18",
+      "tokens": {
+        "cacheRead": 430585670,
+        "cacheWrite": 25615070,
+        "input": 11561253,
+        "output": 2003657,
+        "total": 469942169
+      }
+    },
+    {
+      "cost": 355.99508010000113,
+      "date": "2026-03-17",
+      "tokens": {
+        "cacheRead": 471555983,
+        "cacheWrite": 27621512,
+        "input": 2969556,
+        "output": 1626057,
+        "total": 503824619
+      }
+    },
+    {
+      "cost": 226.3632338500002,
+      "date": "2026-03-16",
+      "tokens": {
+        "cacheRead": 345606897,
+        "cacheWrite": 18599175,
+        "input": 9176652,
+        "output": 1983118,
+        "total": 375437108
+      }
+    },
+    {
+      "cost": 82.22008580000008,
+      "date": "2026-03-15",
+      "tokens": {
+        "cacheRead": 118594157,
+        "cacheWrite": 5969963,
+        "input": 8190287,
+        "output": 743389,
+        "total": 133544211
+      }
+    },
+    {
+      "cost": 141.31244390000006,
+      "date": "2026-03-14",
+      "tokens": {
+        "cacheRead": 274664439,
+        "cacheWrite": 966500,
+        "input": 27570507,
+        "output": 890672,
+        "total": 304341552
+      }
+    },
+    {
+      "cost": 341.56684926000014,
+      "date": "2026-03-13",
+      "tokens": {
+        "cacheRead": 550372448,
+        "cacheWrite": 17075740,
+        "input": 29857157,
+        "output": 2571504,
+        "total": 600228732
+      }
+    },
+    {
+      "cost": 302.02714874999947,
+      "date": "2026-03-12",
+      "tokens": {
+        "cacheRead": 376863876,
+        "cacheWrite": 27230628,
+        "input": 3247028,
+        "output": 2375130,
+        "total": 409803356
+      }
+    },
+    {
+      "cost": 284.53366440000025,
+      "date": "2026-03-11",
+      "tokens": {
+        "cacheRead": 405404081,
+        "cacheWrite": 18191392,
+        "input": 29259047,
+        "output": 1642664,
+        "total": 454666910
+      }
+    },
+    {
+      "cost": 313.8960938499994,
+      "date": "2026-03-10",
+      "tokens": {
+        "cacheRead": 615133302,
+        "cacheWrite": 12751999,
+        "input": 29896033,
+        "output": 1789049,
+        "total": 659924971
+      }
+    },
+    {
+      "cost": 322.29700404999977,
+      "date": "2026-03-09",
+      "tokens": {
+        "cacheRead": 579885107,
+        "cacheWrite": 9883311,
+        "input": 40979718,
+        "output": 2641247,
+        "total": 634240624
+      }
+    },
+    {
+      "cost": 354.58875779999966,
+      "date": "2026-03-08",
+      "tokens": {
+        "cacheRead": 747190435,
+        "cacheWrite": 11488166,
+        "input": 45345109,
+        "output": 2533036,
+        "total": 807531675
+      }
+    },
+    {
+      "cost": 186.2910685999998,
+      "date": "2026-03-07",
+      "tokens": {
+        "cacheRead": 240385310,
+        "cacheWrite": 15608295,
+        "input": 19308700,
+        "output": 1229900,
+        "total": 276585092
+      }
+    },
+    {
+      "cost": 554.4676613499994,
+      "date": "2026-03-06",
+      "tokens": {
+        "cacheRead": 738728525,
+        "cacheWrite": 8240024,
+        "input": 70587088,
+        "output": 3284583,
+        "total": 821741130
+      }
+    },
+    {
+      "cost": 352.2992526500006,
+      "date": "2026-03-05",
+      "tokens": {
+        "cacheRead": 394025817,
+        "cacheWrite": 26951570,
+        "input": 5395787,
+        "output": 2281765,
+        "total": 428779841
+      }
+    },
+    {
+      "cost": 387.0445689000004,
+      "date": "2026-03-04",
+      "tokens": {
+        "cacheRead": 782436192,
+        "cacheWrite": 26803774,
+        "input": 12294310,
+        "output": 3186110,
+        "total": 825215009
+      }
+    },
+    {
+      "cost": 146.66160824999983,
+      "date": "2026-03-03",
+      "tokens": {
+        "cacheRead": 271261616,
+        "cacheWrite": 7497365,
+        "input": 15131427,
+        "output": 1146621,
+        "total": 295280053
+      }
+    },
+    {
+      "cost": 182.48352985000054,
+      "date": "2026-03-02",
+      "tokens": {
+        "cacheRead": 509695057,
+        "cacheWrite": 3894693,
+        "input": 20506965,
+        "output": 2024947,
+        "total": 536864699
+      }
+    },
+    {
+      "cost": 183.29308405000015,
+      "date": "2026-03-01",
+      "tokens": {
+        "cacheRead": 290672609,
+        "cacheWrite": 8856309,
+        "input": 20187283,
+        "output": 1393722,
+        "total": 321419583
+      }
+    },
+    {
+      "cost": 44.59910684999994,
+      "date": "2026-02-28",
+      "tokens": {
+        "cacheRead": 80118693,
+        "cacheWrite": 2658775,
+        "input": 2945394,
+        "output": 646276,
+        "total": 86637556
+      }
+    },
+    {
+      "cost": 167.17205771500016,
+      "date": "2026-02-27",
+      "tokens": {
+        "cacheRead": 474954880,
+        "cacheWrite": 1827847,
+        "input": 63293843,
+        "output": 2311411,
+        "total": 543537334
+      }
+    },
+    {
+      "cost": 35.492721199999984,
+      "date": "2026-02-26",
+      "tokens": {
+        "cacheRead": 45267677,
+        "cacheWrite": 3976467,
+        "input": 10439214,
+        "output": 328305,
+        "total": 60062963
+      }
+    },
+    {
+      "cost": 70.37201355000006,
+      "date": "2026-02-25",
+      "tokens": {
+        "cacheRead": 160236894,
+        "cacheWrite": 4588725,
+        "input": 4673138,
+        "output": 551545,
+        "total": 170364272
+      }
+    },
+    {
+      "cost": 11.222173900000005,
+      "date": "2026-02-24",
+      "tokens": {
+        "cacheRead": 20943320,
+        "cacheWrite": 1903696,
+        "input": 499568,
+        "output": 30176,
+        "total": 23393673
+      }
+    },
+    {
+      "cost": 2.73052785,
+      "date": "2026-02-23",
+      "tokens": {
+        "cacheRead": 2683576,
+        "cacheWrite": 284250,
+        "input": 55606,
+        "output": 6777,
+        "total": 3033771
+      }
+    },
+    {
+      "cost": 45.99340760000001,
+      "date": "2026-02-22",
+      "tokens": {
+        "cacheRead": 23403559,
+        "cacheWrite": 49724,
+        "input": 9904116,
+        "output": 217338,
+        "total": 33595682
+      }
+    },
+    {
+      "cost": 129.4613671999999,
+      "date": "2026-02-21",
+      "tokens": {
+        "cacheRead": 136942249,
+        "cacheWrite": 6428,
+        "input": 35337524,
+        "output": 873263,
+        "total": 173242452
+      }
+    },
+    {
+      "cost": 41.19382045000001,
+      "date": "2026-02-20",
+      "tokens": {
+        "cacheRead": 45584767,
+        "cacheWrite": 516725,
+        "input": 16324910,
+        "output": 299832,
+        "total": 62737066
+      }
+    },
+    {
+      "cost": 11.179888800000002,
+      "date": "2026-02-19",
+      "tokens": {
+        "cacheRead": 20007889,
+        "cacheWrite": 1118934,
+        "input": 765535,
+        "output": 79411,
+        "total": 22015478
+      }
+    },
+    {
+      "cost": 167.7958444500003,
+      "date": "2026-02-18",
+      "tokens": {
+        "cacheRead": 165725620,
+        "cacheWrite": 381280,
+        "input": 42062789,
+        "output": 1191415,
+        "total": 209488859
+      }
+    },
+    {
+      "cost": 65.36256514999995,
+      "date": "2026-02-17",
+      "tokens": {
+        "cacheRead": 117084411,
+        "cacheWrite": 2387252,
+        "input": 18243261,
+        "output": 481721,
+        "total": 138218747
+      }
+    },
+    {
+      "cost": 64.76996139999989,
+      "date": "2026-02-16",
+      "tokens": {
+        "cacheRead": 117643904,
+        "cacheWrite": 1139051,
+        "input": 35529029,
+        "output": 535226,
+        "total": 154946228
+      }
+    },
+    {
+      "cost": 44.4733933,
+      "date": "2026-02-15",
+      "tokens": {
+        "cacheRead": 91666991,
+        "cacheWrite": 4188308,
+        "input": 1939026,
+        "output": 278026,
+        "total": 98230274
+      }
+    },
+    {
+      "cost": 28.066278000000004,
+      "date": "2026-02-14",
+      "tokens": {
+        "cacheRead": 58651505,
+        "cacheWrite": 2060318,
+        "input": 3181352,
+        "output": 239938,
+        "total": 64253950
+      }
+    },
+    {
+      "cost": 24.536298899999995,
+      "date": "2026-02-13",
+      "tokens": {
+        "cacheRead": 47690098,
+        "cacheWrite": 954674,
+        "input": 5307116,
+        "output": 149602,
+        "total": 54175582
+      }
+    },
+    {
+      "cost": 92.50926139999997,
+      "date": "2026-02-12",
+      "tokens": {
+        "cacheRead": 250435532,
+        "cacheWrite": 8474684,
+        "input": 11947235,
+        "output": 612744,
+        "total": 271743101
+      }
+    },
+    {
+      "cost": 59.454137120000006,
+      "date": "2026-02-11",
+      "tokens": {
+        "cacheRead": 135154271,
+        "cacheWrite": 4627563,
+        "input": 8545226,
+        "output": 271945,
+        "total": 148733095
+      }
+    },
+    {
+      "cost": 50.929949519999944,
+      "date": "2026-02-10",
+      "tokens": {
+        "cacheRead": 77147557,
+        "cacheWrite": 834225,
+        "input": 11300303,
+        "output": 510165,
+        "total": 90039604
+      }
+    },
+    {
+      "cost": 78.79061661,
+      "date": "2026-02-09",
+      "tokens": {
+        "cacheRead": 93574817,
+        "cacheWrite": 103911,
+        "input": 19558268,
+        "output": 667784,
+        "total": 114306856
+      }
+    },
+    {
+      "cost": 35.256276599999985,
+      "date": "2026-02-08",
+      "tokens": {
+        "cacheRead": 40298117,
+        "cacheWrite": 517639,
+        "input": 7156371,
+        "output": 218010,
+        "total": 48234403
+      }
+    },
+    {
+      "cost": 60.84454440000001,
+      "date": "2026-02-07",
+      "tokens": {
+        "cacheRead": 103277844,
+        "cacheWrite": 0,
+        "input": 42397844,
+        "output": 501782,
+        "total": 146489005
+      }
+    },
+    {
+      "cost": 103.20134760000008,
+      "date": "2026-02-06",
+      "tokens": {
+        "cacheRead": 481370059,
+        "cacheWrite": 3259116,
+        "input": 28797399,
+        "output": 596920,
+        "total": 515314543
+      }
+    },
+    {
+      "cost": 59.466690750000055,
+      "date": "2026-02-05",
+      "tokens": {
+        "cacheRead": 81560455,
+        "cacheWrite": 8228433,
+        "input": 1930509,
+        "output": 51289,
+        "total": 91805708
+      }
+    },
+    {
+      "cost": 94.7892651899999,
+      "date": "2026-02-04",
+      "tokens": {
+        "cacheRead": 156731927,
+        "cacheWrite": 9129535,
+        "input": 16937066,
+        "output": 247806,
+        "total": 183180613
+      }
+    },
+    {
+      "cost": 152.71669479999997,
+      "date": "2026-02-03",
+      "tokens": {
+        "cacheRead": 186177201,
+        "cacheWrite": 3546294,
+        "input": 28457914,
+        "output": 639078,
+        "total": 219120376
+      }
+    },
+    {
+      "cost": 236.4386886999998,
+      "date": "2026-02-02",
+      "tokens": {
+        "cacheRead": 277958520,
+        "cacheWrite": 5098158,
+        "input": 46756789,
+        "output": 945011,
+        "total": 331353070
+      }
+    },
+    {
+      "cost": 7.7076527999999955,
+      "date": "2026-02-01",
+      "tokens": {
+        "cacheRead": 36659290,
+        "cacheWrite": 210979,
+        "input": 4649290,
+        "output": 38132,
+        "total": 41621745
+      }
+    },
+    {
+      "cost": 12.418658550000009,
+      "date": "2026-01-31",
+      "tokens": {
+        "cacheRead": 82402541,
+        "cacheWrite": 0,
+        "input": 7370798,
+        "output": 151832,
+        "total": 90194159
+      }
+    },
+    {
+      "cost": 104.39639825000002,
+      "date": "2026-01-30",
+      "tokens": {
+        "cacheRead": 131728507,
+        "cacheWrite": 1122434,
+        "input": 28080516,
+        "output": 543815,
+        "total": 161688006
+      }
+    },
+    {
+      "cost": 105.25650140000013,
+      "date": "2026-01-29",
+      "tokens": {
+        "cacheRead": 307943488,
+        "cacheWrite": 2561902,
+        "input": 14300190,
+        "output": 577846,
+        "total": 325649224
+      }
+    },
+    {
+      "cost": 13.523856000000002,
+      "date": "2026-01-28",
+      "tokens": {
+        "cacheRead": 26172500,
+        "cacheWrite": 2020231,
+        "input": 409006,
+        "output": 11935,
+        "total": 28617198
+      }
+    },
+    {
+      "cost": 0.1869515,
+      "date": "2026-01-27",
+      "tokens": {
+        "cacheRead": 120973,
+        "cacheWrite": 19816,
+        "input": 363,
+        "output": 32,
+        "total": 141184
+      }
+    },
+    {
+      "cost": 61.35001870000005,
+      "date": "2026-01-26",
+      "tokens": {
+        "cacheRead": 44784150,
+        "cacheWrite": 992962,
+        "input": 9996507,
+        "output": 229147,
+        "total": 56061454
+      }
+    },
+    {
+      "cost": 64.63300474999997,
+      "date": "2026-01-25",
+      "tokens": {
+        "cacheRead": 102164968,
+        "cacheWrite": 1598858,
+        "input": 8741979,
+        "output": 300370,
+        "total": 112907222
+      }
+    },
+    {
+      "cost": 120.90472439999998,
+      "date": "2026-01-24",
+      "tokens": {
+        "cacheRead": 150343119,
+        "cacheWrite": 3776793,
+        "input": 18040351,
+        "output": 425679,
+        "total": 172666802
+      }
+    },
+    {
+      "cost": 116.03048969999986,
+      "date": "2026-01-23",
+      "tokens": {
+        "cacheRead": 193537185,
+        "cacheWrite": 1015170,
+        "input": 20577946,
+        "output": 993480,
+        "total": 216365667
+      }
+    },
+    {
+      "cost": 9.675892027499993,
+      "date": "2026-01-22",
+      "tokens": {
+        "cacheRead": 23246964,
+        "cacheWrite": 0,
+        "input": 7960197,
+        "output": 131995,
+        "total": 31359411
+      }
+    },
+    {
+      "cost": 63.7480461,
+      "date": "2026-01-21",
+      "tokens": {
+        "cacheRead": 84349404,
+        "cacheWrite": 414889,
+        "input": 32816430,
+        "output": 287977,
+        "total": 117922724
+      }
+    },
+    {
+      "cost": 153.2481226750004,
+      "date": "2026-01-20",
+      "tokens": {
+        "cacheRead": 189146215,
+        "cacheWrite": 0,
+        "input": 60374008,
+        "output": 1073958,
+        "total": 250883221
+      }
+    },
+    {
+      "cost": 64.8504030200001,
+      "date": "2026-01-19",
+      "tokens": {
+        "cacheRead": 168537720,
+        "cacheWrite": 194075,
+        "input": 41113395,
+        "output": 722173,
+        "total": 210774719
+      }
+    },
+    {
+      "cost": 91.96033903000001,
+      "date": "2026-01-18",
+      "tokens": {
+        "cacheRead": 240610763,
+        "cacheWrite": 0,
+        "input": 60994910,
+        "output": 923623,
+        "total": 302857056
+      }
+    },
+    {
+      "cost": 78.68194733750019,
+      "date": "2026-01-17",
+      "tokens": {
+        "cacheRead": 32022205,
+        "cacheWrite": 0,
+        "input": 109695133,
+        "output": 608714,
+        "total": 142396034
+      }
+    },
+    {
+      "cost": 0.42946663499999993,
+      "date": "2026-01-16",
+      "tokens": {
+        "cacheRead": 1342127,
+        "cacheWrite": 0,
+        "input": 1420517,
+        "output": 9549,
+        "total": 2772193
+      }
+    },
+    {
+      "cost": 195.17993099999964,
+      "date": "2026-01-15",
+      "tokens": {
+        "cacheRead": 280145248,
+        "cacheWrite": 52219,
+        "input": 31388410,
+        "output": 945149,
+        "total": 312635904
+      }
+    },
+    {
+      "cost": 126.03685967999998,
+      "date": "2026-01-14",
+      "tokens": {
+        "cacheRead": 75572340,
+        "cacheWrite": 0,
+        "input": 24868338,
+        "output": 616101,
+        "total": 101214862
+      }
+    },
+    {
+      "cost": 134.96805339999986,
+      "date": "2026-01-13",
+      "tokens": {
+        "cacheRead": 202893066,
+        "cacheWrite": 177731,
+        "input": 46366546,
+        "output": 771431,
+        "total": 250433448
+      }
+    },
+    {
+      "cost": 114.79007558999984,
+      "date": "2026-01-12",
+      "tokens": {
+        "cacheRead": 117671175,
+        "cacheWrite": 0,
+        "input": 24988914,
+        "output": 565880,
+        "total": 143257365
+      }
+    },
+    {
+      "cost": 146.12005660000005,
+      "date": "2026-01-11",
+      "tokens": {
+        "cacheRead": 69407594,
+        "cacheWrite": 397133,
+        "input": 28653715,
+        "output": 838562,
+        "total": 99668092
+      }
+    },
+    {
+      "cost": 51.87250969000007,
+      "date": "2026-01-10",
+      "tokens": {
+        "cacheRead": 105448083,
+        "cacheWrite": 91979,
+        "input": 12721575,
+        "output": 675550,
+        "total": 119277999
+      }
+    },
+    {
+      "cost": 40.33633489000002,
+      "date": "2026-01-09",
+      "tokens": {
+        "cacheRead": 25727897,
+        "cacheWrite": 668878,
+        "input": 14688447,
+        "output": 189755,
+        "total": 41397664
+      }
+    },
+    {
+      "cost": 24.50631939000001,
+      "date": "2026-01-08",
+      "tokens": {
+        "cacheRead": 67317220,
+        "cacheWrite": 40202,
+        "input": 20075727,
+        "output": 365236,
+        "total": 88152534
+      }
+    },
+    {
+      "cost": 9.464939500000003,
+      "date": "2026-01-07",
+      "tokens": {
+        "cacheRead": 6869469,
+        "cacheWrite": 0,
+        "input": 1101096,
+        "output": 20989,
+        "total": 7991554
+      }
+    },
+    {
+      "cost": 149.99196737999983,
+      "date": "2026-01-06",
+      "tokens": {
+        "cacheRead": 32887402,
+        "cacheWrite": 0,
+        "input": 38024014,
+        "output": 461945,
+        "total": 71487544
+      }
+    },
+    {
+      "cost": 105.92605886999992,
+      "date": "2026-01-05",
+      "tokens": {
+        "cacheRead": 109238628,
+        "cacheWrite": 0,
+        "input": 25790510,
+        "output": 465421,
+        "total": 135738671
+      }
+    },
+    {
+      "cost": 80.30251278999991,
+      "date": "2026-01-04",
+      "tokens": {
+        "cacheRead": 36948000,
+        "cacheWrite": 0,
+        "input": 20096244,
+        "output": 417846,
+        "total": 57693792
+      }
+    },
+    {
+      "cost": 163.18099070999997,
+      "date": "2026-01-03",
+      "tokens": {
+        "cacheRead": 82273161,
+        "cacheWrite": 0,
+        "input": 38450869,
+        "output": 1602368,
+        "total": 122648141
+      }
+    },
+    {
+      "cost": 200.45063827999985,
+      "date": "2026-01-02",
+      "tokens": {
+        "cacheRead": 81190874,
+        "cacheWrite": 0,
+        "input": 33386222,
+        "output": 636636,
+        "total": 115353102
+      }
+    },
+    {
+      "cost": 141.89608225999982,
+      "date": "2026-01-01",
+      "tokens": {
+        "cacheRead": 108496820,
+        "cacheWrite": 11280836,
+        "input": 10448883,
+        "output": 828133,
+        "total": 131195333
+      }
+    },
+    {
+      "cost": 364.75822269000093,
+      "date": "2025-12-31",
+      "tokens": {
+        "cacheRead": 390317336,
+        "cacheWrite": 32055639,
+        "input": 10285423,
+        "output": 2468953,
+        "total": 435525749
+      }
+    },
+    {
+      "cost": 16.720491100000004,
+      "date": "2025-12-30",
+      "tokens": {
+        "cacheRead": 12384000,
+        "cacheWrite": 2149300,
+        "input": 96751,
+        "output": 120533,
+        "total": 14751820
+      }
+    },
+    {
+      "cost": 0.09649487250000001,
+      "date": "2025-12-23",
+      "tokens": {
+        "cacheRead": 246588,
+        "cacheWrite": 0,
+        "input": 328922,
+        "output": 195,
+        "total": 575705
+      }
+    },
+    {
+      "cost": 0.01468116,
+      "date": "2025-12-21",
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 49947,
+        "output": 49,
+        "total": 49996
+      }
+    },
+    {
+      "cost": 1.6761393675000003,
+      "date": "2025-12-20",
+      "tokens": {
+        "cacheRead": 5413366,
+        "cacheWrite": 0,
+        "input": 5638531,
+        "output": 18372,
+        "total": 11070269
+      }
+    },
+    {
+      "cost": 4.39319556,
+      "date": "2025-12-19",
+      "tokens": {
+        "cacheRead": 13615541,
+        "cacheWrite": 0,
+        "input": 14523027,
+        "output": 99289,
+        "total": 28237857
+      }
+    },
+    {
+      "cost": 0.014360287499999999,
+      "date": "2025-12-17",
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 47540,
+        "output": 311,
+        "total": 47851
+      }
+    },
+    {
+      "cost": 1.02194937,
+      "date": "2025-12-16",
+      "tokens": {
+        "cacheRead": 3222564,
+        "cacheWrite": 0,
+        "input": 3417914,
+        "output": 15186,
+        "total": 6655664
+      }
+    },
+    {
+      "cost": 0.031604917499999996,
+      "date": "2025-12-15",
+      "tokens": {
+        "cacheRead": 53094,
+        "cacheWrite": 0,
+        "input": 106261,
+        "output": 358,
+        "total": 159713
+      }
+    },
+    {
+      "cost": 2.8538555874999996,
+      "date": "2025-12-14",
+      "tokens": {
+        "cacheRead": 291076,
+        "cacheWrite": 0,
+        "input": 362063,
+        "output": 110272,
+        "total": 763411
+      }
+    },
+    {
+      "cost": 0.207742,
+      "date": "2025-12-12",
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 1108,
+        "output": 8254,
+        "total": 9362
+      }
+    },
+    {
+      "cost": 0.28897700000000004,
+      "date": "2025-12-10",
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 2476,
+        "output": 11397,
+        "total": 13873
+      }
+    },
+    {
+      "cost": 1.488210165,
+      "date": "2025-12-09",
+      "tokens": {
+        "cacheRead": 4894467,
+        "cacheWrite": 0,
+        "input": 4993048,
+        "output": 18970,
+        "total": 9906485
+      }
+    },
+    {
+      "cost": 2.517921749999999,
+      "date": "2025-12-07",
+      "tokens": {
+        "cacheRead": 4123406,
+        "cacheWrite": 0,
+        "input": 4335269,
+        "output": 67213,
+        "total": 8525888
+      }
+    },
+    {
+      "cost": 2.043865527500001,
+      "date": "2025-12-06",
+      "tokens": {
+        "cacheRead": 3725992,
+        "cacheWrite": 0,
+        "input": 3859551,
+        "output": 50381,
+        "total": 7635924
+      }
+    },
+    {
+      "cost": 2.9987900000000005,
+      "date": "2025-12-01",
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 24202,
+        "output": 121876,
+        "total": 146078
+      }
+    },
+    {
+      "cost": 0.0368236,
+      "date": "2025-11-18",
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 4168,
+        "output": 4107,
+        "total": 8275
+      }
+    },
+    {
+      "cost": 0.16584179999999998,
+      "date": "2025-11-17",
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 2366,
+        "output": 10982,
+        "total": 13348
+      }
+    },
+    {
+      "cost": 0.18869260000000002,
+      "date": "2025-11-16",
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 3903,
+        "output": 12391,
+        "total": 16294
+      }
+    },
+    {
+      "cost": 0.1652394,
+      "date": "2025-11-13",
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 3394,
+        "output": 10903,
+        "total": 14297
+      }
+    },
+    {
+      "cost": 0.059110199999999995,
+      "date": "2025-11-06",
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 935,
+        "output": 3909,
+        "total": 4844
+      }
+    },
+    {
+      "cost": 0.8571270000000001,
+      "date": "2025-11-03",
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 309,
+        "output": 57080,
+        "total": 57389
+      }
+    },
+    {
+      "cost": 0.4877078000000001,
+      "date": "2025-11-02",
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 2052,
+        "output": 32416,
+        "total": 34468
+      }
+    }
+  ],
+  "models": [
+    {
+      "client": "claude",
+      "cost": 3723.1678459999844,
+      "model": "claude-opus-4-6",
+      "provider": "anthropic",
+      "sessionCount": 1109,
+      "tokens": {
+        "cacheRead": 3565148777,
+        "cacheWrite": 256172762,
+        "input": 917824,
+        "output": 13396983,
+        "total": 3835636346
+      }
+    },
+    {
+      "client": "opencode, codex",
+      "cost": 2807.373634000003,
+      "model": "gpt-5.4",
+      "provider": "openai",
+      "sessionCount": 398,
+      "tokens": {
+        "cacheRead": 6252852736,
+        "cacheWrite": 0,
+        "input": 363000780,
+        "output": 15631997,
+        "total": 6638297416
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 1577.1734979999999,
+      "model": "antigravity-claude-opus-4-6-thinking",
+      "provider": "google",
+      "sessionCount": 201,
+      "tokens": {
+        "cacheRead": 268998756,
+        "cacheWrite": 0,
+        "input": 267459164,
+        "output": 4215132,
+        "total": 540673052
+      }
+    },
+    {
+      "client": "claude",
+      "cost": 1561.9984162499934,
+      "model": "claude-sonnet-4-6",
+      "provider": "anthropic",
+      "sessionCount": 1261,
+      "tokens": {
+        "cacheRead": 2296264845,
+        "cacheWrite": 169173609,
+        "input": 478423,
+        "output": 15818844,
+        "total": 2481735721
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 867.2053605000008,
+      "model": "antigravity-claude-opus-4-5-thinking",
+      "provider": "google",
+      "sessionCount": 78,
+      "tokens": {
+        "cacheRead": 436874321,
+        "cacheWrite": 0,
+        "input": 116566950,
+        "output": 2637338,
+        "total": 556078609
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 684.4382239999989,
+      "model": "claude-opus-4-5-thinking-high",
+      "provider": "google",
+      "sessionCount": 79,
+      "tokens": {
+        "cacheRead": 231272598,
+        "cacheWrite": 0,
+        "input": 104113990,
+        "output": 1929279,
+        "total": 337315867
+      }
+    },
+    {
+      "client": "opencode, codex",
+      "cost": 625.0737633000025,
+      "model": "gpt-5.3-codex",
+      "provider": "openai",
+      "sessionCount": 257,
+      "tokens": {
+        "cacheRead": 1913509376,
+        "cacheWrite": 0,
+        "input": 81599926,
+        "output": 6956910,
+        "total": 2005638570
+      }
+    },
+    {
+      "client": "opencode, claude, amp",
+      "cost": 486.46476574999826,
+      "model": "claude-opus-4-5",
+      "provider": "anthropic, google",
+      "sessionCount": 238,
+      "tokens": {
+        "cacheRead": 326190479,
+        "cacheWrite": 42040445,
+        "input": 85014,
+        "output": 2407667,
+        "total": 370723605
+      }
+    },
+    {
+      "client": "opencode, claude, amp",
+      "cost": 380.89154670000113,
+      "model": "claude-sonnet-4-5",
+      "provider": "google, anthropic",
+      "sessionCount": 687,
+      "tokens": {
+        "cacheRead": 449660634,
+        "cacheWrite": 48598864,
+        "input": 14551708,
+        "output": 1334845,
+        "total": 514146051
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 311.5903181999993,
+      "model": "antigravity-claude-sonnet-4-6",
+      "provider": "google",
+      "sessionCount": 127,
+      "tokens": {
+        "cacheRead": 375363824,
+        "cacheWrite": 0,
+        "input": 55168597,
+        "output": 2231692,
+        "total": 432764113
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 285.14682499999964,
+      "model": "claude-opus-4-5-thinking-medium",
+      "provider": "google",
+      "sessionCount": 49,
+      "tokens": {
+        "cacheRead": 102391800,
+        "cacheWrite": 0,
+        "input": 43306310,
+        "output": 696775,
+        "total": 146394885
+      }
+    },
+    {
+      "client": "opencode, codex",
+      "cost": 278.60472255000013,
+      "model": "gpt-5.2-codex",
+      "provider": "openai",
+      "sessionCount": 275,
+      "tokens": {
+        "cacheRead": 832294716,
+        "cacheWrite": 0,
+        "input": 43727819,
+        "output": 2658900,
+        "total": 880053211
+      }
+    },
+    {
+      "client": "opencode, gemini, pi",
+      "cost": 256.6728677499994,
+      "model": "gemini-3-flash-preview",
+      "provider": "google, google-gemini-cli",
+      "sessionCount": 464,
+      "tokens": {
+        "cacheRead": 954699211,
+        "cacheWrite": 0,
+        "input": 410666609,
+        "output": 2658020,
+        "total": 1369455882
+      }
+    },
+    {
+      "client": "opencode, claude, amp",
+      "cost": 233.69764030000067,
+      "model": "claude-haiku-4-5",
+      "provider": "anthropic",
+      "sessionCount": 1113,
+      "tokens": {
+        "cacheRead": 872754013,
+        "cacheWrite": 100984864,
+        "input": 397974,
+        "output": 3958637,
+        "total": 978095488
+      }
+    },
+    {
+      "client": "codex",
+      "cost": 208.63252340000082,
+      "model": "gpt-5.3-codex-spark",
+      "provider": "openai",
+      "sessionCount": 149,
+      "tokens": {
+        "cacheRead": 560134528,
+        "cacheWrite": 0,
+        "input": 22323644,
+        "output": 3250840,
+        "total": 587568358
+      }
+    },
+    {
+      "client": "opencode, gemini",
+      "cost": 147.4706159999999,
+      "model": "gemini-3-pro-preview",
+      "provider": "google, google-vertex",
+      "sessionCount": 317,
+      "tokens": {
+        "cacheRead": 79330542,
+        "cacheWrite": 0,
+        "input": 63026712,
+        "output": 781659,
+        "total": 144142020
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 142.6690185000005,
+      "model": "antigravity-claude-sonnet-4-5",
+      "provider": "google",
+      "sessionCount": 120,
+      "tokens": {
+        "cacheRead": 204329665,
+        "cacheWrite": 0,
+        "input": 21016498,
+        "output": 1221375,
+        "total": 226567538
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 142.27754755000024,
+      "model": "antigravity-gemini-3-flash",
+      "provider": "google",
+      "sessionCount": 734,
+      "tokens": {
+        "cacheRead": 1149449831,
+        "cacheWrite": 0,
+        "input": 139116006,
+        "output": 2214505,
+        "total": 1293648188
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 118.46127119999991,
+      "model": "glm-5",
+      "provider": "zai-coding-plan",
+      "sessionCount": 43,
+      "tokens": {
+        "cacheRead": 222313920,
+        "cacheWrite": 0,
+        "input": 70993444,
+        "output": 939076,
+        "total": 294246440
+      }
+    },
+    {
+      "client": "gemini",
+      "cost": 94.23498399999995,
+      "model": "gemini-3.1-pro-preview",
+      "provider": "google",
+      "sessionCount": 37,
+      "tokens": {
+        "cacheRead": 35826758,
+        "cacheWrite": 0,
+        "input": 45319232,
+        "output": 102959,
+        "total": 81445700
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 76.26527019999996,
+      "model": "gpt-5.2",
+      "provider": "openai",
+      "sessionCount": 87,
+      "tokens": {
+        "cacheRead": 38404224,
+        "cacheWrite": 0,
+        "input": 8509428,
+        "output": 2134306,
+        "total": 50817440
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 72.89087249999999,
+      "model": "claude-sonnet-4-5-thinking-low",
+      "provider": "google",
+      "sessionCount": 21,
+      "tokens": {
+        "cacheRead": 74897615,
+        "cacheWrite": 0,
+        "input": 13983916,
+        "output": 564656,
+        "total": 89446187
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 69.640943,
+      "model": "claude-opus-4-5-thinking-low",
+      "provider": "google",
+      "sessionCount": 22,
+      "tokens": {
+        "cacheRead": 19853676,
+        "cacheWrite": 0,
+        "input": 11172811,
+        "output": 154002,
+        "total": 31180489
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 55.43711812999998,
+      "model": "glm-4.7-free",
+      "provider": "opencode",
+      "sessionCount": 158,
+      "tokens": {
+        "cacheRead": 55693503,
+        "cacheWrite": 0,
+        "input": 77576187,
+        "output": 1026617,
+        "total": 134526563
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 43.51346069999999,
+      "model": "antigravity-claude-sonnet-4-5-thinking",
+      "provider": "google",
+      "sessionCount": 25,
+      "tokens": {
+        "cacheRead": 34695639,
+        "cacheWrite": 0,
+        "input": 9757733,
+        "output": 255438,
+        "total": 44708810
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 35.32343479999999,
+      "model": "devstral-medium-latest",
+      "provider": "mistral",
+      "sessionCount": 7,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 87506387,
+        "output": 160440,
+        "total": 87666827
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 27.823508099999998,
+      "model": "claude-sonnet-4-5-thinking-high",
+      "provider": "google",
+      "sessionCount": 1,
+      "tokens": {
+        "cacheRead": 17980167,
+        "cacheWrite": 0,
+        "input": 6629711,
+        "output": 169355,
+        "total": 24779233
+      }
+    },
+    {
+      "client": "qwen",
+      "cost": 25.754139742499984,
+      "model": "coder-model",
+      "provider": "qwen",
+      "sessionCount": 25,
+      "tokens": {
+        "cacheRead": 81548666,
+        "cacheWrite": 0,
+        "input": 86377521,
+        "output": 324335,
+        "total": 168260351
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 21.3487775,
+      "model": "antigravity-claude-opus-4-6-high",
+      "provider": "google",
+      "sessionCount": 17,
+      "tokens": {
+        "cacheRead": 3326145,
+        "cacheWrite": 0,
+        "input": 3612951,
+        "output": 64838,
+        "total": 7003934
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 15.54586999999999,
+      "model": "antigravity-gemini-3-pro",
+      "provider": "google",
+      "sessionCount": 18,
+      "tokens": {
+        "cacheRead": 33800177,
+        "cacheWrite": 0,
+        "input": 6507775,
+        "output": 159702,
+        "total": 40518812
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 11.211921375,
+      "model": "gemini-2.5-pro",
+      "provider": "google",
+      "sessionCount": 3,
+      "tokens": {
+        "cacheRead": 7308851,
+        "cacheWrite": 0,
+        "input": 8046068,
+        "output": 18642,
+        "total": 15378992
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 9.851769999999995,
+      "model": "antigravity-gemini-3.1-pro",
+      "provider": "google",
+      "sessionCount": 9,
+      "tokens": {
+        "cacheRead": 32663937,
+        "cacheWrite": 0,
+        "input": 3818999,
+        "output": 96202,
+        "total": 36667417
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 8.304516849999997,
+      "model": "glm-4.7",
+      "provider": "zai-coding-plan",
+      "sessionCount": 9,
+      "tokens": {
+        "cacheRead": 34637255,
+        "cacheWrite": 0,
+        "input": 6471185,
+        "output": 224044,
+        "total": 41386489
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 7.693055599999996,
+      "model": "grok-code",
+      "provider": "opencode",
+      "sessionCount": 175,
+      "tokens": {
+        "cacheRead": 184174080,
+        "cacheWrite": 0,
+        "input": 9696685,
+        "output": 1168208,
+        "total": 195250923
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 7.310215800000005,
+      "model": "moonshotai/kimi-k2.5",
+      "provider": "openrouter",
+      "sessionCount": 3,
+      "tokens": {
+        "cacheRead": 37006848,
+        "cacheWrite": 0,
+        "input": 5414955,
+        "output": 94634,
+        "total": 42541989
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 6.555717550000003,
+      "model": "google/gemini-3-flash-preview",
+      "provider": "openrouter",
+      "sessionCount": 3,
+      "tokens": {
+        "cacheRead": 43609131,
+        "cacheWrite": 0,
+        "input": 7362614,
+        "output": 148579,
+        "total": 51203063
+      }
+    },
+    {
+      "client": "opencode, gemini",
+      "cost": 5.629893469999996,
+      "model": "gemini-2.5-flash",
+      "provider": "google",
+      "sessionCount": 21,
+      "tokens": {
+        "cacheRead": 78581989,
+        "cacheWrite": 0,
+        "input": 9417921,
+        "output": 94039,
+        "total": 88178733
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 4.4664125000000015,
+      "model": "anthropic/claude-opus-4-6",
+      "provider": "openrouter",
+      "sessionCount": 3,
+      "tokens": {
+        "cacheRead": 3714995,
+        "cacheWrite": 0,
+        "input": 418778,
+        "output": 20601,
+        "total": 4154374
+      }
+    },
+    {
+      "client": "codex",
+      "cost": 3.6274081499999986,
+      "model": "gpt-5.4-mini",
+      "provider": "openai",
+      "sessionCount": 9,
+      "tokens": {
+        "cacheRead": 8821632,
+        "cacheWrite": 0,
+        "input": 2464683,
+        "output": 135993,
+        "total": 11534598
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 3.3628713,
+      "model": "claude-sonnet-4-5-thinking-medium",
+      "provider": "google",
+      "sessionCount": 2,
+      "tokens": {
+        "cacheRead": 3103371,
+        "cacheWrite": 0,
+        "input": 685115,
+        "output": 25101,
+        "total": 3813587
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 2.9145154500000006,
+      "model": "gpt-5.2-medium",
+      "provider": "openai",
+      "sessionCount": 2,
+      "tokens": {
+        "cacheRead": 8338304,
+        "cacheWrite": 0,
+        "input": 387719,
+        "output": 35337,
+        "total": 8781509
+      }
+    },
+    {
+      "client": "codex",
+      "cost": 2.1371910499999998,
+      "model": "gpt-5.1-codex-mini",
+      "provider": "openai",
+      "sessionCount": 15,
+      "tokens": {
+        "cacheRead": 29293952,
+        "cacheWrite": 0,
+        "input": 3882145,
+        "output": 140865,
+        "total": 33393250
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 2.064864799999999,
+      "model": "devstral-2512",
+      "provider": "mistral",
+      "sessionCount": 6,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 5000052,
+        "output": 32422,
+        "total": 5032474
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 1.9283729999999997,
+      "model": "antigravity-claude-sonnet-4-5-low",
+      "provider": "google",
+      "sessionCount": 4,
+      "tokens": {
+        "cacheRead": 1708470,
+        "cacheWrite": 0,
+        "input": 418194,
+        "output": 10750,
+        "total": 2137414
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.7707600000000001,
+      "model": "antigravity-claude-opus-4-6-low",
+      "provider": "google",
+      "sessionCount": 3,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 153532,
+        "output": 124,
+        "total": 153656
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.34969666,
+      "model": "glm-4.5",
+      "provider": "zai-coding-plan",
+      "sessionCount": 1,
+      "tokens": {
+        "cacheRead": 2138826,
+        "cacheWrite": 0,
+        "input": 157816,
+        "output": 7672,
+        "total": 2305613
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.284049,
+      "model": "antigravity-claude-sonnet-4-5-med",
+      "provider": "google",
+      "sessionCount": 2,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 90448,
+        "output": 847,
+        "total": 91295
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.27188753,
+      "model": "big-pickle",
+      "provider": "opencode",
+      "sessionCount": 8,
+      "tokens": {
+        "cacheRead": 705863,
+        "cacheWrite": 0,
+        "input": 291020,
+        "output": 8922,
+        "total": 1005806
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.154822095,
+      "model": "minimax-m2.1-free",
+      "provider": "opencode",
+      "sessionCount": 1,
+      "tokens": {
+        "cacheRead": 568069,
+        "cacheWrite": 194075,
+        "input": 150825,
+        "output": 8231,
+        "total": 921200
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.08456583,
+      "model": "minimax-m2.5-free",
+      "provider": "opencode",
+      "sessionCount": 1,
+      "tokens": {
+        "cacheRead": 330181,
+        "cacheWrite": 100688,
+        "input": 85280,
+        "output": 4716,
+        "total": 520865
+      }
+    },
+    {
+      "client": "amp",
+      "cost": 0.055555,
+      "model": "gpt-5.1",
+      "provider": "openai",
+      "sessionCount": 1,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 9868,
+        "output": 4322,
+        "total": 14190
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.038385999999999997,
+      "model": "gemini-3-pro-high",
+      "provider": "google",
+      "sessionCount": 1,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 16529,
+        "output": 9,
+        "total": 16973
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.018726749999999997,
+      "model": "gpt-5.2-codex-low",
+      "provider": "openai",
+      "sessionCount": 1,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 10573,
+        "output": 16,
+        "total": 10589
+      }
+    },
+    {
+      "client": "amp",
+      "cost": 0.011666399999999999,
+      "model": "claude-3-5-haiku",
+      "provider": "anthropic",
+      "sessionCount": 12,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 12658,
+        "output": 385,
+        "total": 13043
+      }
+    },
+    {
+      "client": "claude",
+      "cost": 0.0,
+      "model": "<synthetic>",
+      "provider": "anthropic",
+      "sessionCount": 2704,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "anthropic/claude-haiku-4-5",
+      "provider": "openrouter",
+      "sessionCount": 1,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "antigravity-claude-opus-4-6",
+      "provider": "google",
+      "sessionCount": 16,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "antigravity-claude-sonnet-4-6-thinking",
+      "provider": "google",
+      "sessionCount": 9,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "antigravity-gemini-claude-opus-4-5-thinking-high",
+      "provider": "google",
+      "sessionCount": 1,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "claude-3-5-haiku-latest",
+      "provider": "anthropic",
+      "sessionCount": 1,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "gemini-3-flash",
+      "provider": "google",
+      "sessionCount": 2,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "gemini-flash-latest",
+      "provider": "google",
+      "sessionCount": 1,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "glm-5.1",
+      "provider": "zai-coding-plan",
+      "sessionCount": 9,
+      "tokens": {
+        "cacheRead": 41114432,
+        "cacheWrite": 0,
+        "input": 2720724,
+        "output": 346612,
+        "total": 44317533
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "haiku-3.5",
+      "provider": "claude-cli",
+      "sessionCount": 3,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "openrouter/pony-alpha",
+      "provider": "openrouter",
+      "sessionCount": 2,
+      "tokens": {
+        "cacheRead": 291840,
+        "cacheWrite": 0,
+        "input": 293763,
+        "output": 840,
+        "total": 586866
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "opus-4.5",
+      "provider": "claude-cli",
+      "sessionCount": 2,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "rekaai/reka-flash-3",
+      "provider": "openrouter",
+      "sessionCount": 1,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "sonnet-4.5",
+      "provider": "claude-cli",
+      "sessionCount": 12,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      }
+    },
+    {
+      "client": "opencode",
+      "cost": 0.0,
+      "model": "z-ai/glm-5",
+      "provider": "openrouter",
+      "sessionCount": 1,
+      "tokens": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "input": 0,
+        "output": 0,
+        "total": 0
+      }
+    }
+  ],
+  "totals": {
+    "cost": 15455.887625782487,
+    "tokens": 24982948147
+  }
+}
