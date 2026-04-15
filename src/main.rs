@@ -356,6 +356,22 @@ enum Commands {
         /// Install GitHub Copilot integration (VS Code + CLI)
         #[arg(long)]
         copilot: bool,
+
+        /// Output file manifest without writing (for declarative config managers)
+        #[arg(long = "dry-run")]
+        dry_run: bool,
+
+        /// JSON output format (requires --dry-run)
+        #[arg(long, requires = "dry_run")]
+        json: bool,
+
+        /// Seed CLAUDE.md content from file (requires --dry-run)
+        #[arg(long = "base-claude-md", requires = "dry_run")]
+        base_claude_md: Option<PathBuf>,
+
+        /// Seed settings.json content from file (requires --dry-run)
+        #[arg(long = "base-settings", requires = "dry_run")]
+        base_settings: Option<PathBuf>,
     },
 
     /// Download with compact output (strips progress bars)
@@ -1679,8 +1695,34 @@ fn run_cli() -> Result<i32> {
             uninstall,
             codex,
             copilot,
+            dry_run,
+            json,
+            base_claude_md,
+            base_settings,
         } => {
-            if show {
+            if dry_run {
+                let base_claude = base_claude_md
+                    .map(|p| std::fs::read_to_string(&p))
+                    .transpose()
+                    .context("Failed to read --base-claude-md file")?;
+                let base_set = base_settings
+                    .map(|p| std::fs::read_to_string(&p))
+                    .transpose()
+                    .context("Failed to read --base-settings file")?;
+                let manifest = hooks::init::generate_manifest(opencode, base_claude, base_set)?;
+                if json {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&manifest)
+                            .context("Failed to serialize manifest")?
+                    );
+                } else {
+                    // Human-readable output
+                    for entry in &manifest.files {
+                        println!("{} (mode {})", entry.path, entry.mode);
+                    }
+                }
+            } else if show {
                 hooks::init::show_config(codex)?;
             } else if uninstall {
                 let cursor = agent == Some(AgentTarget::Cursor);
