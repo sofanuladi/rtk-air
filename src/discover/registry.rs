@@ -4,7 +4,7 @@ use lazy_static::lazy_static;
 use regex::{Regex, RegexSet};
 
 use super::lexer::{split_on_operators, tokenize, TokenKind};
-use super::rules::{IGNORED_EXACT, IGNORED_PREFIXES, RULES};
+use super::rules::{IGNORED_EXACT, IGNORED_PREFIXES, PATTERNS, RULES};
 
 /// Result of classifying a command.
 #[derive(Debug, PartialEq)]
@@ -45,10 +45,10 @@ pub fn category_avg_tokens(category: &str, subcmd: &str) -> usize {
 
 lazy_static! {
     static ref REGEX_SET: RegexSet =
-        RegexSet::new(RULES.iter().map(|r| r.pattern)).expect("invalid regex patterns");
-    static ref COMPILED: Vec<Regex> = RULES
+        RegexSet::new(PATTERNS).expect("invalid regex patterns");
+    static ref COMPILED: Vec<Regex> = PATTERNS
         .iter()
-        .map(|r| Regex::new(r.pattern).expect("invalid regex"))
+        .map(|p| Regex::new(p).expect("invalid regex"))
         .collect();
     static ref ENV_PREFIX: Regex = {
         let double_quoted = r#""(?:[^"\\]|\\.)*""#;
@@ -2702,6 +2702,98 @@ mod tests {
             Some("rtk npx svgo".to_string()),
         );
     }
+
+    // --- Gradle ---
+
+    #[test]
+    fn test_classify_gradlew() {
+        assert!(matches!(
+            classify_command("./gradlew assembleDebug"),
+            Classification::Supported {
+                rtk_equivalent: "rtk gradlew",
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn test_classify_gradlew_no_dot_slash() {
+        assert!(matches!(
+            classify_command("gradlew build"),
+            Classification::Supported {
+                rtk_equivalent: "rtk gradlew",
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn test_classify_gradlew_bat() {
+        assert!(matches!(
+            classify_command("gradlew.bat clean"),
+            Classification::Supported {
+                rtk_equivalent: "rtk gradlew",
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn test_classify_gradle() {
+        assert!(matches!(
+            classify_command("gradle build"),
+            Classification::Supported {
+                rtk_equivalent: "rtk gradlew",
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn test_rewrite_gradlew() {
+        assert_eq!(
+            rewrite_command("./gradlew assembleDebug", &[]),
+            Some("rtk gradlew assembleDebug".into())
+        );
+    }
+
+    #[test]
+    fn test_rewrite_gradlew_no_dot_slash() {
+        assert_eq!(
+            rewrite_command("gradlew build", &[]),
+            Some("rtk gradlew build".into())
+        );
+    }
+
+    #[test]
+    fn test_rewrite_gradlew_bat() {
+        assert_eq!(
+            rewrite_command("gradlew.bat clean", &[]),
+            Some("rtk gradlew clean".into())
+        );
+    }
+
+    #[test]
+    fn test_rewrite_gradle() {
+        assert_eq!(
+            rewrite_command("gradle build", &[]),
+            Some("rtk gradlew build".into())
+        );
+    }
+
+    #[test]
+    fn test_rewrite_gradlew_test_savings() {
+        // Verify test subcommand gets higher savings via classify
+        assert_eq!(
+            classify_command("./gradlew test"),
+            Classification::Supported {
+                rtk_equivalent: "rtk gradlew",
+                category: "Build",
+                estimated_savings_pct: 85.0,
+                status: RtkStatus::Existing,
+            }
+        );
+    }
     // --- Compound operator edge cases ---
 
     #[test]
@@ -2797,10 +2889,15 @@ mod tests {
 
     #[test]
     fn test_all_rules_are_complete() {
-        for rule in RULES {
+        assert_eq!(
+            PATTERNS.len(),
+            RULES.len(),
+            "PATTERNS and RULES must have the same length"
+        );
+        for (i, rule) in RULES.iter().enumerate() {
             assert!(
-                !rule.pattern.is_empty(),
-                "Rule '{}' has empty pattern",
+                !PATTERNS[i].is_empty(),
+                "PATTERNS[{i}] for rule '{}' is empty",
                 rule.rtk_cmd
             );
             assert!(!rule.rtk_cmd.is_empty(), "Rule with empty rtk_cmd found");
@@ -2856,12 +2953,12 @@ mod tests {
     #[test]
     fn test_all_patterns_are_valid_regex() {
         use regex::Regex;
-        for (i, rule) in RULES.iter().enumerate() {
+        for (i, pattern) in PATTERNS.iter().enumerate() {
             assert!(
-                Regex::new(rule.pattern).is_ok(),
-                "RULES[{i}] ({}) has invalid pattern '{}'",
-                rule.rtk_cmd,
-                rule.pattern
+                Regex::new(pattern).is_ok(),
+                "PATTERNS[{i}] ({}) has invalid pattern '{}'",
+                RULES[i].rtk_cmd,
+                pattern
             );
         }
     }
