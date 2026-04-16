@@ -2508,10 +2508,16 @@ rtk proxy <cmd>       # Run raw (no filtering) but track usage
 ```
 "#;
 
-/// Entry point for `rtk init --copilot`
-pub fn run_copilot(verbose: u8) -> Result<()> {
-    // Install in current project's .github/ directory
-    let github_dir = Path::new(".github");
+/// Entry point for `rtk init --copilot` / `rtk init -g --copilot`
+pub fn run_copilot(global: bool, verbose: u8) -> Result<()> {
+    // Global: install in ~/.github/ ; Local: install in ./.github/ (#1107)
+    let github_dir = if global {
+        dirs::home_dir()
+            .context("Could not determine home directory")?
+            .join(".github")
+    } else {
+        PathBuf::from(".github")
+    };
     let hooks_dir = github_dir.join("hooks");
 
     fs::create_dir_all(&hooks_dir).context("Failed to create .github/hooks/ directory")?;
@@ -2534,7 +2540,8 @@ pub fn run_copilot(verbose: u8) -> Result<()> {
         verbose,
     )?;
 
-    println!("\nGitHub Copilot integration installed (project-scoped).\n");
+    let scope = if global { "global" } else { "project-scoped" };
+    println!("\nGitHub Copilot integration installed ({}).\n", scope);
     println!("  Hook config:    {}", hook_path.display());
     println!("  Instructions:   {}", instructions_path.display());
     println!("\n  Works with VS Code Copilot Chat (transparent rewrite)");
